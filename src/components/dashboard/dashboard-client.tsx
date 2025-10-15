@@ -9,11 +9,13 @@ import { Header } from '@/components/layout/header';
 import { LeftPanel } from '@/components/dashboard/left-panel';
 import { CenterPanel } from '@/components/dashboard/center-panel';
 import { RightPanel } from '@/components/dashboard/right-panel';
+import { StartScreen } from './start-screen';
 
 export default function DashboardClient() {
   const [prediction, setPrediction] = useState<PredictionOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [assessmentData, setAssessmentData] = useState<AssessmentData | null>(null);
+  const [isStarted, setIsStarted] = useState(false);
   const { toast } = useToast();
 
   const handleAssessmentSubmit = async (data: AssessmentData) => {
@@ -35,6 +37,14 @@ export default function DashboardClient() {
     }
     setIsLoading(false);
   };
+
+  const handleStart = () => {
+    setIsStarted(true);
+  };
+
+  if (!isStarted) {
+    return <StartScreen onStart={handleStart} />;
+  }
 
   return (
     <div className="relative min-h-screen w-full">
