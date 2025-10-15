@@ -157,7 +157,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                 <FormControl>
                     <RadioGroup
                     onValueChange={field.onChange}
-                    defaultValue={field.value}
+                    value={field.value}
                     className="flex justify-around items-center h-[40px]"
                     >
                     {energyLevels.map(({ value, icon }) => (
