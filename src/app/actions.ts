@@ -10,7 +10,7 @@ export async function getHealthPrediction(
 ): Promise<PredictionOutput | { error: string }> {
   try {
     const historicalData = 'User has a desk job and reports occasional stress.';
-    const dailySelfAssessment = `Mood: ${data.mood}, Energy: ${data.energy}, Sleep: ${data.sleep}, Focus: ${data.focus}, Workload: ${data.workloadType}`;
+    const dailySelfAssessment = `Mood: ${data.mood}, Energy: ${data.energy}, Sleep: ${data.sleep}, Focus: ${data.focus}, Workload: ${data.workloadType}, Diet: ${data.diet}, Stress: ${data.stress}, Activity: ${data.activity}`;
 
     const [energyPrediction, healthRiskPrediction, stressPatternPrediction] = await Promise.all([
       predictFutureEnergyLevels({
@@ -23,6 +23,9 @@ export async function getHealthPrediction(
         sleepQuality: data.sleep,
         focusLevel: data.focus,
         workloadType: data.workloadType,
+        diet: data.diet,
+        stress: data.stress,
+        activity: data.activity,
         historicalData: historicalData,
       }),
       mapMentalStressPatterns({
@@ -31,6 +34,9 @@ export async function getHealthPrediction(
         sleep: data.sleep,
         focus: String(data.focus),
         workloadType: data.workloadType,
+        diet: data.diet,
+        stress: data.stress,
+        activity: data.activity,
       }),
     ]);
     

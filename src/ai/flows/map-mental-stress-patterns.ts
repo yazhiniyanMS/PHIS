@@ -17,6 +17,9 @@ const MapMentalStressPatternsInputSchema = z.object({
   sleep: z.string().describe('User reported sleep quality (Good/Okay/Poor).'),
   focus: z.string().describe('User reported focus levels (radar bar).'),
   workloadType: z.string().describe('User reported workload type (Dropdown).'),
+  diet: z.string().describe('User reported diet type.'),
+  stress: z.string().describe('User reported stress level.'),
+  activity: z.string().describe('User reported physical activity level.'),
 });
 export type MapMentalStressPatternsInput = z.infer<typeof MapMentalStressPatternsInputSchema>;
 
@@ -47,6 +50,9 @@ Energy: {{{energy}}}
 Sleep: {{{sleep}}}
 Focus: {{{focus}}}
 Workload Type: {{{workloadType}}}
+Diet: {{{diet}}}
+Stress: {{{stress}}}
+Activity: {{{activity}}}
 
 Determine the overall stress level (Low, Medium, High) and identify the key factors contributing to stress. Provide personalized recommendations to help the user reduce their stress.
 

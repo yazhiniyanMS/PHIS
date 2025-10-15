@@ -1,5 +1,3 @@
-// This file is machine-generated - edit at your own risk.
-
 'use server';
 
 /**
@@ -19,6 +17,9 @@ const PredictHealthRisksAndAlertUserInputSchema = z.object({
   sleepQuality: z.string().describe('Sleep quality (Good/Okay/Poor).'),
   focusLevel: z.number().describe('Focus level (radar bar, 0-100).'),
   workloadType: z.string().describe('Type of workload (e.g., Study, Work, Rest).'),
+  diet: z.string().describe('User reported diet type.'),
+  stress: z.string().describe('User reported stress level.'),
+  activity: z.string().describe('User reported physical activity level.'),
   historicalData: z.string().describe('Historical self-assessment data.'),
 });
 export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRisksAndAlertUserInputSchema>;
@@ -26,8 +27,8 @@ export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRi
 const PredictHealthRisksAndAlertUserOutputSchema = z.object({
   riskIndicators: z.array(
     z.object({
-      riskType: z.string().describe('Type of risk (burnout, fatigue, lack of focus).'),
-      riskLevel: z.string().describe('Level of risk (low, medium, high).'),
+      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular).'),
+      riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
       recommendation: z.string().describe('Recommended intervention.'),
     })
   ).describe('List of predicted risk indicators and recommendations.'),
@@ -46,7 +47,7 @@ const prompt = ai.definePrompt({
   output: {schema: PredictHealthRisksAndAlertUserOutputSchema},
   prompt: `You are an AI health assistant that can identify potential health risks for users and provide recommendations.
 
-  Analyze the following user data to predict potential health risks such as burnout, fatigue, and lack of focus.
+  Analyze the following user data to predict potential health risks such as Diabetes, Hypertension, Burnout, and Cardiovascular risk.
   Provide specific and actionable recommendations for each identified risk. Also give an overall assessment of the user health.
 
   User Data:
@@ -55,10 +56,13 @@ const prompt = ai.definePrompt({
   - Sleep Quality: {{{sleepQuality}}}
   - Focus Level: {{{focusLevel}}}
   - Workload Type: {{{workloadType}}}
+  - Diet: {{{diet}}}
+  - Stress: {{{stress}}}
+  - Activity: {{{activity}}}
   - Historical Data: {{{historicalData}}}
 
   Respond with a JSON object containing:
-  - riskIndicators: An array of risk objects, each with riskType, riskLevel, and recommendation.
+  - riskIndicators: An array of risk objects, each with riskType, riskLevel, and recommendation. The riskType must be one of: Diabetes, Hypertension, Burnout, Cardiovascular. The riskLevel must be one of: Low, Moderate, High.
   - overallRiskAssessment: An overall summary of the user health risks.
   - confidenceScore: A number between 0 and 1 indicating the AI's confidence in the prediction.
 
@@ -73,12 +77,12 @@ const prompt = ai.definePrompt({
         "recommendation": "Take a break and engage in relaxing activities."
       },
       {
-        "riskType": "Lack of Focus",
-        "riskLevel": "Medium",
-        "recommendation": "Practice mindfulness and reduce distractions."
+        "riskType": "Hypertension",
+        "riskLevel": "Moderate",
+        "recommendation": "Monitor blood pressure and reduce sodium intake."
       }
     ],
-    "overallRiskAssessment": "The user is at a high risk of burnout and should take immediate action to reduce stress.",
+    "overallRiskAssessment": "The user is at a high risk of burnout and should take immediate action to reduce stress. There is a moderate risk for hypertension.",
     "confidenceScore": 0.85
   }`,
 });
