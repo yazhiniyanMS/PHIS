@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react';
 import { GenerateDietPlanInput, GenerateDietPlanInputSchema } from '@/lib/types';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 
 type DietPlannerFormProps = {
   onSubmit: (data: GenerateDietPlanInput) => void;
@@ -36,6 +37,8 @@ export function DietPlannerForm({ onSubmit, isLoading }: DietPlannerFormProps) {
       activityLevel: 'Moderately Active',
       region: '',
       preferences: '',
+      allergies: '',
+      budgetMode: false,
     },
   });
 
@@ -196,6 +199,39 @@ export function DietPlannerForm({ onSubmit, isLoading }: DietPlannerFormProps) {
             </FormItem>
           )}
         />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="allergies"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Allergies (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Peanuts, Shellfish" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="budgetMode"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm mt-2">
+                    <div className="space-y-0.5">
+                        <FormLabel>Budget Mode</FormLabel>
+                    </div>
+                    <FormControl>
+                        <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        />
+                    </FormControl>
+                </FormItem>
+              )}
+            />
+        </div>
         
         <FormField
           control={form.control}

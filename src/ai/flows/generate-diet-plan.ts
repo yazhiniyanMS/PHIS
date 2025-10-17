@@ -29,11 +29,16 @@ const prompt = ai.definePrompt({
   - Activity Level: {{{activityLevel}}}
   - Region: {{{region}}}
   - Preferences: {{{preferences}}}
+  {{#if allergies}}- Allergies: {{{allergies}}}{{/if}}
+  {{#if budgetMode}}- Budget Mode: Enabled{{/if}}
 
   Your task is to create a one-day diet plan that is culturally relevant to the user's region.
   - DO NOT suggest generic Western foods like quinoa, kale, or avocado unless specifically requested.
   - Prioritize locally available and common foods from the user's region. For example, for "Tamil Nadu, India", suggest Idli, Sambar, Dosa, etc. For "Punjab, India", suggest Roti, Paneer, Dal Makhani.
   - The plan should help the user move towards their target weight.
+  {{#if allergies}}- CRITICAL: Do not include any foods that contain the user's specified allergies: {{{allergies}}}.{{/if}}
+  {{#if budgetMode}}- The user is on a budget. Suggest cost-effective meal options.{{/if}}
+  - If a common food in the region is unavailable, suggest a smart, locally-available alternative (Smart Swap).
   - Provide a meal plan for Breakfast, Lunch, and Dinner, plus snack suggestions.
   - For each meal and for the snacks, list the food items and the total calorie count.
   - Provide a daily summary of total calories, protein, carbs, and fat.

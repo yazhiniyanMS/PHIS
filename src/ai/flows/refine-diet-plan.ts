@@ -30,6 +30,7 @@ const prompt = ai.definePrompt({
   - If the feedback is positive (e.g., "thumbs_up"), you can make minor positive adjustments or keep it similar.
   - If the feedback is negative (e.g., "thumbs_down", "too much food", "disliked dinner"), adjust the plan accordingly. For example, reduce portion sizes if they said "too much food", or change the dinner meal if they "disliked dinner".
   - Maintain the cultural relevance and other original parameters (weight goals, activity level, etc.) from the original plan's context, which is implied by its content.
+  - Also, continue to respect any allergies or budget constraints that were part of the original request.
   - Provide a meal plan for Breakfast, Lunch, and Dinner, plus snack suggestions.
   - For each meal and for the snacks, list the food items and the total calorie count.
   - Provide a daily summary of total calories, protein, carbs, and fat.

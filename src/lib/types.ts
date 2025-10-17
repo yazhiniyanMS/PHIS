@@ -22,6 +22,8 @@ export const GenerateDietPlanInputSchema = z.object({
   activityLevel: z.enum(['Sedentary', 'Lightly Active', 'Moderately Active', 'Very Active']).describe('User activity level.'),
   region: z.string().describe('User region (e.g., city, state) for culturally adaptive food suggestions.'),
   preferences: z.string().optional().describe('Optional user food preferences or dislikes.'),
+  allergies: z.string().optional().describe('Optional user food allergies.'),
+  budgetMode: z.boolean().optional().describe('Optional: Whether to suggest budget-friendly meals.'),
 });
 export type GenerateDietPlanInput = z.infer<typeof GenerateDietPlanInputSchema>;
 
