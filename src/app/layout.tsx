@@ -3,6 +3,7 @@ import { Exo_2, Fira_Code } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import { Header } from '@/components/layout/header';
 
 const exo2 = Exo_2({
   subsets: ['latin'],
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={cn('font-body antialiased', exo2.variable, firaCode.variable)}>
+        <Header />
         {children}
         <Toaster />
       </body>

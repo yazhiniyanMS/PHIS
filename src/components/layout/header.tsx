@@ -1,28 +1,13 @@
 'use client';
 
-import { BrainCircuit, Activity, Smile, TrendingUp, Zap } from 'lucide-react';
-import type { PredictionOutput } from '@/lib/types';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { BrainCircuit } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-type HeaderProps = {
-  prediction: PredictionOutput | null;
-  assessmentData: any;
-};
-
-const getMoodEmoji = (mood: string) => {
-  switch (mood) {
-    case 'Great': return '😄';
-    case 'Good': return '😊';
-    case 'Okay': return '😐';
-    case 'Bad':
-    case 'Poor': return '😟';
-    case 'Awful': return '😠';
-    default: return '🤔';
-  }
-}
-
-export function Header({ prediction, assessmentData }: HeaderProps) {
-  const stressLevel = prediction?.stressPatternPrediction.stressLevel;
-  const focusLevel = assessmentData?.focus;
+export function Header() {
+  const pathname = usePathname();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
@@ -34,25 +19,20 @@ export function Header({ prediction, assessmentData }: HeaderProps) {
               PHIS
             </h1>
           </div>
+          <div className="absolute left-1/2 -translate-x-1/2">
+            <Tabs value={pathname} className="w-full">
+              <TabsList>
+                <TabsTrigger value="/" asChild>
+                  <Link href="/">BioTwin</Link>
+                </TabsTrigger>
+                <TabsTrigger value="/diet-planner" asChild>
+                  <Link href="/diet-planner">Diet Planner</Link>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
           <div className="flex items-center gap-4 md:gap-6 text-sm">
-            {assessmentData?.mood && (
-              <div className="flex items-center gap-2" title="Mood">
-                <Smile className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xl">{getMoodEmoji(assessmentData.mood)}</span>
-              </div>
-            )}
-            {focusLevel !== undefined && (
-              <div className="flex items-center gap-2" title="Focus">
-                <TrendingUp className="w-4 h-4 text-muted-foreground" />
-                <span className="font-bold">{focusLevel}%</span>
-              </div>
-            )}
-            {stressLevel && (
-               <div className="flex items-center gap-2" title="Stress Index">
-                <Zap className="w-4 h-4 text-muted-foreground" />
-                <span className="font-bold">{stressLevel}</span>
-              </div>
-            )}
+            {/* This space can be used for user auth info later */}
           </div>
         </div>
       </div>
