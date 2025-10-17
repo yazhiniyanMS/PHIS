@@ -7,14 +7,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { GenerateDietPlanOutputSchema } from '@/lib/types';
-
-export const RefineDietPlanInputSchema = z.object({
-  originalPlan: GenerateDietPlanOutputSchema.describe('The original diet plan that was generated.'),
-  feedback: z.string().describe('User feedback on the plan (e.g., "too much food", "disliked dinner", "thumbs_up", "thumbs_down").'),
-});
-export type RefineDietPlanInput = z.infer<typeof RefineDietPlanInputSchema>;
+import { GenerateDietPlanOutputSchema, RefineDietPlanInputSchema, type GenerateDietPlanOutput, type RefineDietPlanInput } from '@/lib/types';
 
 
 export async function refineDietPlan(input: RefineDietPlanInput): Promise<GenerateDietPlanOutput> {

@@ -3,9 +3,6 @@ import type { assessmentSchema } from '@/components/dashboard/assessment-form';
 import type { PredictFutureEnergyLevelsOutput } from '@/ai/flows/predict-future-energy-levels';
 import type { PredictHealthRisksAndAlertUserOutput } from '@/ai/flows/predict-health-risks-and-alert-user';
 import type { MapMentalStressPatternsOutput } from '@/ai/flows/map-mental-stress-patterns';
-import type { RefineDietPlanInput } from '@/ai/flows/refine-diet-plan';
-
-export type { RefineDietPlanInput };
 
 export type AssessmentData = z.infer<typeof assessmentSchema>;
 
@@ -49,3 +46,9 @@ export const GenerateDietPlanOutputSchema = z.object({
   tip: z.string().describe('An actionable tip for the user.'),
 });
 export type GenerateDietPlanOutput = z.infer<typeof GenerateDietPlanOutputSchema>;
+
+export const RefineDietPlanInputSchema = z.object({
+  originalPlan: GenerateDietPlanOutputSchema.describe('The original diet plan that was generated.'),
+  feedback: z.string().describe('User feedback on the plan (e.g., "too much food", "disliked dinner", "thumbs_up", "thumbs_down").'),
+});
+export type RefineDietPlanInput = z.infer<typeof RefineDietPlanInputSchema>;
