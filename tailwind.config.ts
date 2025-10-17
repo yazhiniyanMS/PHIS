@@ -94,6 +94,34 @@ export default {
         'float': {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
+        },
+        'kinetic-1': {
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.05' },
+            '25%': { transform: 'translate(20px, 40px) rotate(-5deg)', opacity: '0.1' },
+            '50%': { transform: 'translate(-20px, -10px) rotate(5deg)', opacity: '0.05' },
+            '75%': { transform: 'translate(10px, -30px) rotate(0deg)', opacity: '0.1' },
+        },
+        'kinetic-2': {
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.1' },
+            '25%': { transform: 'translate(-30px, 20px) rotate(8deg)', opacity: '0.05' },
+            '50%': { transform: 'translate(10px, -20px) rotate(-3deg)', opacity: '0.1' },
+            '75%': { transform: 'translate(20px, 10px) rotate(2deg)', opacity: '0.05' },
+        },
+        'kinetic-3': {
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.05' },
+            '25%': { transform: 'translate(40px, -20px) rotate(3deg)', opacity: '0.1' },
+            '50%': { transform: 'translate(-10px, 30px) rotate(-6deg)', opacity: '0.05' },
+            '75%': { transform: 'translate(-20px, -10px) rotate(4deg)', opacity: '0.1' },
+        },
+        'kinetic-4': {
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.1' },
+            '25%': { transform: 'translate(-20px, -30px) rotate(-4deg)', opacity: '0.05' },
+            '50%': { transform: 'translate(30px, 10px) rotate(7deg)', opacity: '0.1' },
+            '75%': { transform: 'translate(-10px, 20px) rotate(-2deg)', opacity: '0.05' },
+        },
+        'shine': {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
         }
       },
       animation: {
@@ -101,6 +129,11 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'glow': 'glow 3s ease-in-out infinite',
         'float': 'float 6s ease-in-out infinite',
+        'kinetic-1': 'kinetic-1 20s ease-in-out infinite',
+        'kinetic-2': 'kinetic-2 25s ease-in-out infinite',
+        'kinetic-3': 'kinetic-3 30s ease-in-out infinite',
+        'kinetic-4': 'kinetic-4 35s ease-in-out infinite',
+        'shine': 'shine 2s infinite',
       },
     },
   },
