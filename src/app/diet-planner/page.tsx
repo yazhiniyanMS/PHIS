@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Utensils } from "lucide-react";
 import { DietPlannerForm } from './diet-planner-form';
-import type { GenerateDietPlanInput, GenerateDietPlanOutput } from '@/ai/flows/generate-diet-plan';
+import type { GenerateDietPlanInput, GenerateDietPlanOutput } from '@/lib/types';
 import { getDietPlan } from './actions';
 import { DietPlanDisplay } from './diet-plan-display';
 import { useToast } from '@/hooks/use-toast';

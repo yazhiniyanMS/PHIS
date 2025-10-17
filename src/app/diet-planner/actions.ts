@@ -1,6 +1,7 @@
 'use server';
 
-import { generateDietPlan, type GenerateDietPlanInput, type GenerateDietPlanOutput } from '@/ai/flows/generate-diet-plan';
+import { generateDietPlan } from '@/ai/flows/generate-diet-plan';
+import type { GenerateDietPlanInput, GenerateDietPlanOutput } from '@/lib/types';
 
 export async function getDietPlan(
   data: GenerateDietPlanInput

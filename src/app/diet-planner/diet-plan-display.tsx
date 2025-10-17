@@ -1,6 +1,6 @@
 'use client';
 
-import type { GenerateDietPlanOutput } from "@/ai/flows/generate-diet-plan";
+import type { GenerateDietPlanOutput } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Flame, Brain, CheckCircle2, Beef, Salad, Wheat } from "lucide-react";
 
