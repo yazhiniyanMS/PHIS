@@ -2,96 +2,133 @@
  * @fileoverview Firestore Security Rules for PHIS application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data. Each user has complete control over their profile, daily assessments, and health forecasts.
+ * This ruleset enforces a strict user-ownership model for all data. Each user has complete control over their own profile, assessments, and forecasts.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile data.
- * - /users/{userId}/dailyAssessments/{dailyAssessmentId}: Stores daily assessment data for a specific user.
- * - /users/{userId}/healthForecasts/{healthForecastId}: Stores AI-powered health forecast data for a specific user.
+ * All data is nested under /users/{userId}, ensuring clear ownership and access control.
+ * - /users/{userId}: Stores the UserProfile data.
+ * - /users/{userId}/dailyAssessments/{dailyAssessmentId}: Stores daily assessment data for each user.
+ * - /users/{userId}/healthForecasts/{healthForecastId}: Stores health forecast data for each user.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profile data, daily assessments, and health forecasts.
- * - Listing of other users' data is explicitly denied.
- * - All write operations require the user to be authenticated.
+ * - Users can only create, read, update, and delete their own data.
+ * - Listing of user profiles is disallowed for privacy.
  *
  * Denormalization for Authorization:
- * The data structure denormalizes ownership into the path itself (e.g., /users/{userId}/...). This avoids the need for costly `get()` operations to determine ownership.
+ * The user ID is embedded in the path for all user-owned data, removing the need for document reads to determine ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile data.
+     * @description Protects the /users collection.  Ensures only the authenticated user can manage their own profile.
      * @path /users/{userId}
-     * @allow (create) Authenticated user with matching userId in path and data.
-     * @allow (get, update, delete) Authenticated user with matching userId in path.
-     * @deny (create) Authenticated user with non-matching userId in path and data.
-     * @deny (get, update, delete) Authenticated user with non-matching userId in path.
-     * @deny (list) All users - listing user profiles is not allowed.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can create their own profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @allow (get) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can read their own profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @allow (update) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can update their own profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @allow (delete) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can delete their own profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @deny (create) User 'anotherUser' cannot create a profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @deny (get) User 'anotherUser' cannot read the profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @deny (update) User 'anotherUser' cannot update the profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @deny (delete) User 'anotherUser' cannot delete the profile document at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
+      // Allow reads (get) to the user's own profile.
       allow get: if isOwner(userId);
+
+      // Prevent listing of all users.
       allow list: if false;
 
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      // Allow creation only if the user ID in the path matches the authenticated user's ID.
+      allow create: if isOwner(userId);
+
+      // Allow updates only if the user ID in the path matches the authenticated user's ID and the document exists. Enforce immutability of the userId.
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+
+      // Allow deletion only if the user ID in the path matches the authenticated user's ID and the document exists.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to daily assessment data for a specific user.
+     * @description Protects the /dailyAssessments subcollection.  Ensures only the authenticated user can manage their own assessments.
      * @path /users/{userId}/dailyAssessments/{dailyAssessmentId}
-     * @allow (create) Authenticated user with matching userId in path.
-     * @allow (get, list, update, delete) Authenticated user with matching userId in path.
-     * @deny (create, get, list, update, delete) Authenticated user with non-matching userId in path.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can create a daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @allow (get) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can read their own daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @allow (list) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can list their own daily assessments at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments.
+     * @allow (update) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can update their own daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @allow (delete) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can delete their own daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @deny (create) User 'anotherUser' cannot create a daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @deny (get) User 'anotherUser' cannot read the daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @deny (list) User 'anotherUser' cannot list the daily assessments at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments.
+     * @deny (update) User 'anotherUser' cannot update the daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @deny (delete) User 'anotherUser' cannot delete the daily assessment at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/dailyAssessments/assessment1.
+     * @principle Enforces document ownership for all operations within the dailyAssessments subcollection.
      */
     match /users/{userId}/dailyAssessments/{dailyAssessmentId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
+      // Allow reads (get) to the user's own daily assessments.
       allow get: if isOwner(userId);
+
+      // Allow listing of the user's own daily assessments.
       allow list: if isOwner(userId);
+
+      // Allow creation only if the user ID in the path matches the authenticated user's ID. Validate the `userProfileId` to match the `userId` path.
       allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+
+      // Allow updates only if the user ID in the path matches the authenticated user's ID and the document exists. Enforce immutability of the userProfileId.
       allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
+
+      // Allow deletion only if the user ID in the path matches the authenticated user's ID and the document exists.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to health forecast data for a specific user.
+     * @description Protects the /healthForecasts subcollection.  Ensures only the authenticated user can manage their own health forecasts.
      * @path /users/{userId}/healthForecasts/{healthForecastId}
-     * @allow (create) Authenticated user with matching userId in path.
-     * @allow (get, list, update, delete) Authenticated user with matching userId in path.
-     * @deny (create, get, list, update, delete) Authenticated user with non-matching userId in path.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can create a health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @allow (get) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can read their own health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @allow (list) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can list their own health forecasts at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts.
+     * @allow (update) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can update their own health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @allow (delete) User 'f9KDXPZyXMUKbiP0uQWwjI0hnSb2' can delete their own health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @deny (create) User 'anotherUser' cannot create a health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @deny (get) User 'anotherUser' cannot read the health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @deny (list) User 'anotherUser' cannot list the health forecasts at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts.
+     * @deny (update) User 'anotherUser' cannot update the health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @deny (delete) User 'anotherUser' cannot delete the health forecast at /users/f9KDXPZyXMUKbiP0uQWwjI0hnSb2/healthForecasts/forecast1.
+     * @principle Enforces document ownership for all operations within the healthForecasts subcollection.
      */
     match /users/{userId}/healthForecasts/{healthForecastId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
+      // Allow reads (get) to the user's own health forecasts.
       allow get: if isOwner(userId);
+
+      // Allow listing of the user's own health forecasts.
       allow list: if isOwner(userId);
+
+      // Allow creation only if the user ID in the path matches the authenticated user's ID. Validate the `userProfileId` to match the `userId` path.
       allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+
+      // Allow updates only if the user ID in the path matches the authenticated user's ID and the document exists. Enforce immutability of the userProfileId.
       allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
+
+      // Allow deletion only if the user ID in the path matches the authenticated user's ID and the document exists.
       allow delete: if isExistingOwner(userId);
+    }
+
+    // --- Helper functions ---
+    // Checks if the user is signed in.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Checks if the authenticated user is the owner of the resource based on the userId in the path.
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Checks if the authenticated user is the owner of the resource and the document exists.
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
     }
   }
 }
