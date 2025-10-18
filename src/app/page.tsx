@@ -1,14 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { StartScreen } from '@/components/dashboard/start-screen';
+import DashboardClient from '@/components/dashboard/dashboard-client';
 
 export default function Home() {
-  const router = useRouter();
-
-  const handleStart = () => {
-    router.push('/experiment');
-  };
-
-  return <StartScreen onStart={handleStart} />;
+  return <DashboardClient />;
 }
