@@ -4,7 +4,13 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const navLinks = [
+  { href: '/', label: 'AI Twin' },
+  { href: '/experiment', label: 'Twin Settings' },
+  { href: '/diet-planner', label: 'Diet Planner' },
+  { href: '/analytics', label: 'Analytics' },
+];
 
 export function Header() {
   const pathname = usePathname();
@@ -19,24 +25,20 @@ export function Header() {
               PHIS
             </h1>
           </div>
-          <div className="absolute left-1/2 -translate-x-1/2">
-            <Tabs value={pathname} className="w-full">
-              <TabsList>
-                <TabsTrigger value="/" asChild>
-                  <Link href="/">AI Twin</Link>
-                </TabsTrigger>
-                <TabsTrigger value="/experiment" asChild>
-                  <Link href="/experiment">Twin Settings</Link>
-                </TabsTrigger>
-                <TabsTrigger value="/diet-planner" asChild>
-                  <Link href="/diet-planner">Diet Planner</Link>
-                </TabsTrigger>
-                <TabsTrigger value="/analytics" asChild>
-                  <Link href="/analytics">Analytics</Link>
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
+          <nav className="hidden md:flex items-center p-1 rounded-md bg-muted text-muted-foreground">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+                  pathname === link.href ? "bg-background text-foreground shadow-sm" : "hover:bg-background/50"
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <div className="flex items-center gap-4 md:gap-6 text-sm">
             {/* This space can be used for user auth info later */}
           </div>
