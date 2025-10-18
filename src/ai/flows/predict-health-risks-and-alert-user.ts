@@ -9,33 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { PredictHealthRisksAndAlertUserInputSchema, PredictHealthRisksAndAlertUserOutputSchema, type PredictHealthRisksAndAlertUserInput, type PredictHealthRisksAndAlertUserOutput } from '@/lib/types';
 
-const PredictHealthRisksAndAlertUserInputSchema = z.object({
-  mood: z.string().describe('User mood (color-coded emojis).'),
-  energyLevel: z.string().describe('Energy levels (battery icon levels).'),
-  sleepQuality: z.string().describe('Sleep quality (Good/Okay/Poor).'),
-  focusLevel: z.number().describe('Focus level (radar bar, 0-100).'),
-  workloadType: z.string().describe('Type of workload (e.g., Study, Work, Rest).'),
-  diet: z.string().describe('User reported diet type.'),
-  stress: z.string().describe('User reported stress level.'),
-  activity: z.string().describe('User reported physical activity level.'),
-  historicalData: z.string().describe('Historical self-assessment data.'),
-});
-export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRisksAndAlertUserInputSchema>;
-
-const PredictHealthRisksAndAlertUserOutputSchema = z.object({
-  riskIndicators: z.array(
-    z.object({
-      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular).'),
-      riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
-      recommendation: z.string().describe('Recommended intervention.'),
-    })
-  ).describe('List of predicted risk indicators and recommendations.'),
-  overallRiskAssessment: z.string().describe('An overall summary of the user health risks.'),
-  confidenceScore: z.number().describe('AI confidence score (0-1).'),
-});
-export type PredictHealthRisksAndAlertUserOutput = z.infer<typeof PredictHealthRisksAndAlertUserOutputSchema>;
 
 export async function predictHealthRisksAndAlertUser(input: PredictHealthRisksAndAlertUserInput): Promise<PredictHealthRisksAndAlertUserOutput> {
   return predictHealthRisksAndAlertUserFlow(input);

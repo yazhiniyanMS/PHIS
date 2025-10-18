@@ -9,29 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { MapMentalStressPatternsInputSchema, MapMentalStressPatternsOutputSchema, type MapMentalStressPatternsInput, type MapMentalStressPatternsOutput } from '@/lib/types';
 
-const MapMentalStressPatternsInputSchema = z.object({
-  mood: z.string().describe('User reported mood (color-coded emojis).'),
-  energy: z.string().describe('User reported energy levels (battery icon levels).'),
-  sleep: z.string().describe('User reported sleep quality (Good/Okay/Poor).'),
-  focus: z.string().describe('User reported focus levels (radar bar).'),
-  workloadType: z.string().describe('User reported workload type (Dropdown).'),
-  diet: z.string().describe('User reported diet type.'),
-  stress: z.string().describe('User reported stress level.'),
-  activity: z.string().describe('User reported physical activity level.'),
-});
-export type MapMentalStressPatternsInput = z.infer<typeof MapMentalStressPatternsInputSchema>;
-
-const MapMentalStressPatternsOutputSchema = z.object({
-  stressLevel: z.string().describe('Overall stress level (Low, Medium, High).'),
-  stressFactors: z
-    .array(z.string())
-    .describe('Key factors contributing to stress (e.g., Sleep, Workload).'),
-  recommendations:
-    z.array(z.string()).describe('Recommendations to reduce stress (e.g. Take a break).'),
-});
-export type MapMentalStressPatternsOutput = z.infer<typeof MapMentalStressPatternsOutputSchema>;
 
 export async function mapMentalStressPatterns(
   input: MapMentalStressPatternsInput

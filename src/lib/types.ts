@@ -1,10 +1,80 @@
 import { z } from 'zod';
 import type { assessmentSchema } from '@/components/dashboard/assessment-form';
-import type { PredictFutureEnergyLevelsOutput } from '@/ai/flows/predict-future-energy-levels';
-import type { PredictHealthRisksAndAlertUserOutput } from '@/ai/flows/predict-health-risks-and-alert-user';
-import type { MapMentalStressPatternsOutput } from '@/ai/flows/map-mental-stress-patterns';
 
 export type AssessmentData = z.infer<typeof assessmentSchema>;
+
+export const PredictFutureEnergyLevelsInputSchema = z.object({
+  historicalData: z.string().describe('Historical data of the user, including mood, sleep, focus and workload.'),
+  dailySelfAssessment: z
+    .string()
+    .describe(
+      'Daily self-assessment of the user, including mood, energy, sleep, focus, and workload type.'
+    ),
+});
+export type PredictFutureEnergyLevelsInput = z.infer<typeof PredictFutureEnergyLevelsInputSchema>;
+
+export const PredictFutureEnergyLevelsOutputSchema = z.object({
+  energyLevels: z
+    .array(z.number())
+    .length(6)
+    .describe('Predicted energy levels for the next 6 hours, as a percentage (0-100).'),
+  confidenceScore: z
+    .number()
+    .min(0)
+    .max(1)
+    .describe('Confidence score of the prediction, between 0 and 1.'),
+});
+export type PredictFutureEnergyLevelsOutput = z.infer<typeof PredictFutureEnergyLevelsOutputSchema>;
+
+export const PredictHealthRisksAndAlertUserInputSchema = z.object({
+  mood: z.string().describe('User mood (color-coded emojis).'),
+  energyLevel: z.string().describe('Energy levels (battery icon levels).'),
+  sleepQuality: z.string().describe('Sleep quality (Good/Okay/Poor).'),
+  focusLevel: z.number().describe('Focus level (radar bar, 0-100).'),
+  workloadType: z.string().describe('Type of workload (e.g., Study, Work, Rest).'),
+  diet: z.string().describe('User reported diet type.'),
+  stress: z.string().describe('User reported stress level.'),
+  activity: z.string().describe('User reported physical activity level.'),
+  historicalData: z.string().describe('Historical self-assessment data.'),
+});
+export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRisksAndAlertUserInputSchema>;
+
+export const PredictHealthRisksAndAlertUserOutputSchema = z.object({
+  riskIndicators: z.array(
+    z.object({
+      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular).'),
+      riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
+      recommendation: z.string().describe('Recommended intervention.'),
+    })
+  ).describe('List of predicted risk indicators and recommendations.'),
+  overallRiskAssessment: z.string().describe('An overall summary of the user health risks.'),
+  confidenceScore: z.number().describe('AI confidence score (0-1).'),
+});
+export type PredictHealthRisksAndAlertUserOutput = z.infer<typeof PredictHealthRisksAndAlertUserOutputSchema>;
+
+
+export const MapMentalStressPatternsInputSchema = z.object({
+  mood: z.string().describe('User reported mood (color-coded emojis).'),
+  energy: z.string().describe('User reported energy levels (battery icon levels).'),
+  sleep: z.string().describe('User reported sleep quality (Good/Okay/Poor).'),
+  focus: z.string().describe('User reported focus levels (radar bar).'),
+  workloadType: z.string().describe('User reported workload type (Dropdown).'),
+  diet: z.string().describe('User reported diet type.'),
+  stress: z.string().describe('User reported stress level.'),
+  activity: z.string().describe('User reported physical activity level.'),
+});
+export type MapMentalStressPatternsInput = z.infer<typeof MapMentalStressPatternsInputSchema>;
+
+export const MapMentalStressPatternsOutputSchema = z.object({
+  stressLevel: z.string().describe('Overall stress level (Low, Medium, High).'),
+  stressFactors: z
+    .array(z.string())
+    .describe('Key factors contributing to stress (e.g., Sleep, Workload).'),
+  recommendations:
+    z.array(z.string()).describe('Recommendations to reduce stress (e.g. Take a break).'),
+});
+export type MapMentalStressPatternsOutput = z.infer<typeof MapMentalStressPatternsOutputSchema>;
+
 
 export type PredictionOutput = {
   energyPrediction: PredictFutureEnergyLevelsOutput;

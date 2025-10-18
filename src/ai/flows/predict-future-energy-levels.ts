@@ -9,30 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { PredictFutureEnergyLevelsInputSchema, PredictFutureEnergyLevelsOutputSchema, type PredictFutureEnergyLevelsInput, type PredictFutureEnergyLevelsOutput } from '@/lib/types';
 
-const PredictFutureEnergyLevelsInputSchema = z.object({
-  historicalData: z.string().describe('Historical data of the user, including mood, sleep, focus and workload.'),
-  dailySelfAssessment: z
-    .string()
-    .describe(
-      'Daily self-assessment of the user, including mood, energy, sleep, focus, and workload type.'
-    ),
-});
-export type PredictFutureEnergyLevelsInput = z.infer<typeof PredictFutureEnergyLevelsInputSchema>;
-
-const PredictFutureEnergyLevelsOutputSchema = z.object({
-  energyLevels: z
-    .array(z.number())
-    .length(6)
-    .describe('Predicted energy levels for the next 6 hours, as a percentage (0-100).'),
-  confidenceScore: z
-    .number()
-    .min(0)
-    .max(1)
-    .describe('Confidence score of the prediction, between 0 and 1.'),
-});
-export type PredictFutureEnergyLevelsOutput = z.infer<typeof PredictFutureEnergyLevelsOutputSchema>;
 
 export async function predictFutureEnergyLevels(
   input: PredictFutureEnergyLevelsInput

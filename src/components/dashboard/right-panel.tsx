@@ -1,16 +1,21 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Lightbulb, ShieldAlert, BarChart3, BrainCircuit } from 'lucide-react';
+import { Lightbulb, ShieldAlert, BarChart3, BrainCircuit, MessageSquare, Loader2 } from 'lucide-react';
 import type { PredictionOutput } from '@/lib/types';
 import { EnergyChart } from './energy-chart';
 import { StressMap } from './stress-map';
 import { RiskAssessment } from './risk-assessment';
+import { Button } from '../ui/button';
+import { Textarea } from '../ui/textarea';
+import { Separator } from '../ui/separator';
 
 type RightPanelProps = {
   prediction: PredictionOutput | null;
   isLoading: boolean;
+  onRefine: (feedback: string) => void;
 };
 
 const LoadingState = () => (
@@ -47,8 +52,48 @@ const EmptyState = () => (
   </div>
 );
 
-export function RightPanel({ prediction, isLoading }: RightPanelProps) {
-  if (isLoading) {
+const RefinementZone = ({ onRefine, isLoading }: { onRefine: (feedback: string) => void, isLoading: boolean }) => {
+    const [feedback, setFeedback] = useState('');
+    const [isWriting, setIsWriting] = useState(false);
+
+    if (!isWriting) {
+        return (
+            <Button variant="outline" className="w-full" onClick={() => setIsWriting(true)}>
+                <MessageSquare className="mr-2" />
+                Refine Predictions
+            </Button>
+        )
+    }
+
+    const handleSubmit = () => {
+        if (!feedback.trim()) return;
+        onRefine(feedback);
+        setFeedback('');
+        setIsWriting(false);
+    }
+    
+    return (
+        <div className="space-y-3 p-4 border rounded-lg bg-muted/20">
+            <h4 className="font-semibold text-sm">Provide Feedback</h4>
+            <Textarea 
+                placeholder="e.g., 'The energy forecast was too high, I felt more tired.' or 'The stress factors were accurate.'"
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                disabled={isLoading}
+            />
+            <div className="flex justify-end gap-2">
+                <Button variant="ghost" size="sm" onClick={() => setIsWriting(false)} disabled={isLoading}>Cancel</Button>
+                <Button size="sm" onClick={handleSubmit} disabled={isLoading || !feedback.trim()}>
+                    {isLoading ? <Loader2 className="mr-2 animate-spin" /> : null}
+                    Update Twin Memory
+                </Button>
+            </div>
+        </div>
+    );
+};
+
+export function RightPanel({ prediction, isLoading, onRefine }: RightPanelProps) {
+  if (isLoading && !prediction) {
     return <LoadingState />;
   }
 
@@ -59,55 +104,77 @@ export function RightPanel({ prediction, isLoading }: RightPanelProps) {
   const { energyPrediction, stressPatternPrediction, healthRiskPrediction } = prediction;
 
   return (
-    <div className="space-y-6 animate-in fade-in-50 duration-500">
-      <Card className="bg-card/70 backdrop-blur-sm">
-        <CardHeader className="flex flex-row items-center gap-3">
-          <BarChart3 className="w-6 h-6 text-primary" />
-          <div>
-            <CardTitle className="font-headline">Energy Forecast</CardTitle>
-            <CardDescription>Predicted energy for the next 6 hours.</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <EnergyChart 
-            energyLevels={energyPrediction.energyLevels} 
-            confidenceScore={energyPrediction.confidenceScore} 
-          />
-        </CardContent>
-      </Card>
-      
-      <Card className="bg-card/70 backdrop-blur-sm">
-        <CardHeader className="flex flex-row items-center gap-3">
-          <Lightbulb className="w-6 h-6 text-accent" />
-          <div>
-            <CardTitle className="font-headline">Mental Stress Map</CardTitle>
-            <CardDescription>Key factors and recommendations.</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <StressMap 
-            stressLevel={stressPatternPrediction.stressLevel}
-            stressFactors={stressPatternPrediction.stressFactors}
-            recommendations={stressPatternPrediction.recommendations}
-          />
-        </CardContent>
-      </Card>
-      
-      <Card className="bg-card/70 backdrop-blur-sm">
-        <CardHeader className="flex flex-row items-center gap-3">
-          <ShieldAlert className="w-6 h-6 text-destructive" />
-          <div>
-            <CardTitle className="font-headline">Bio-Risk Assessment</CardTitle>
-            <CardDescription>Potential health risks identified.</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <RiskAssessment
-            riskIndicators={healthRiskPrediction.riskIndicators}
-            overallAssessment={healthRiskPrediction.overallRiskAssessment}
-          />
-        </CardContent>
-      </Card>
+    <div className="relative">
+      {isLoading && prediction && (
+        <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
+            <div className="flex items-center gap-2 text-lg font-semibold">
+                <Loader2 className="w-6 h-6 animate-spin"/>
+                <span>Evolving Memory...</span>
+            </div>
+        </div>
+      )}
+      <div className="space-y-6 animate-in fade-in-50 duration-500">
+        <Card className="bg-card/70 backdrop-blur-sm">
+          <CardHeader className="flex flex-row items-center gap-3">
+            <BarChart3 className="w-6 h-6 text-primary" />
+            <div>
+              <CardTitle className="font-headline">Energy Forecast</CardTitle>
+              <CardDescription>Predicted energy for the next 6 hours.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <EnergyChart 
+              energyLevels={energyPrediction.energyLevels} 
+              confidenceScore={energyPrediction.confidenceScore} 
+            />
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-card/70 backdrop-blur-sm">
+          <CardHeader className="flex flex-row items-center gap-3">
+            <Lightbulb className="w-6 h-6 text-accent" />
+            <div>
+              <CardTitle className="font-headline">Mental Stress Map</CardTitle>
+              <CardDescription>Key factors and recommendations.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <StressMap 
+              stressLevel={stressPatternPrediction.stressLevel}
+              stressFactors={stressPatternPrediction.stressFactors}
+              recommendations={stressPatternPrediction.recommendations}
+            />
+          </CardContent>
+        </Card>
+        
+        <Card className="bg-card/70 backdrop-blur-sm">
+          <CardHeader className="flex flex-row items-center gap-3">
+            <ShieldAlert className="w-6 h-6 text-destructive" />
+            <div>
+              <CardTitle className="font-headline">Bio-Risk Assessment</CardTitle>
+              <CardDescription>Potential health risks identified.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <RiskAssessment
+              riskIndicators={healthRiskPrediction.riskIndicators}
+              overallAssessment={healthRiskPrediction.overallRiskAssessment}
+            />
+          </CardContent>
+        </Card>
+
+        <Separator />
+
+        <Card className="bg-card/70 backdrop-blur-sm">
+            <CardHeader>
+                <CardTitle className="font-headline">Dynamic Learning</CardTitle>
+                <CardDescription>Help your AI Twin learn. If the predictions feel off, provide feedback to refine its model.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <RefinementZone onRefine={onRefine} isLoading={isLoading} />
+            </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
