@@ -33,7 +33,7 @@ export const assessmentSchema = z.object({
 });
 
 type AssessmentFormProps = {
-  onDataChange: (data: AssessmentData) => void;
+  onFormChange: (data: AssessmentData) => void;
   initialData: AssessmentData;
   isLoading: boolean;
 };
@@ -81,17 +81,14 @@ const workloadTypes = [
   { value: 'Other', icon: <ShieldQuestion className="w-6 h-6" />, description: "Other types of activities." },
 ]
 
-export function AssessmentForm({ onDataChange, initialData, isLoading }: AssessmentFormProps) {
+export function AssessmentForm({ onFormChange, initialData, isLoading }: AssessmentFormProps) {
   const form = useForm<AssessmentData>({
     resolver: zodResolver(assessmentSchema),
     defaultValues: initialData,
+    onValuesChange: (values) => {
+        onFormChange(values);
+    }
   });
-
-  const watchedValues = form.watch();
-
-  useEffect(() => {
-    onDataChange(watchedValues);
-  }, [watchedValues, onDataChange]);
 
   return (
     <Form {...form}>

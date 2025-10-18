@@ -46,7 +46,7 @@ export function LeftPanel({ onAssessmentSubmit, isLoading }: LeftPanelProps) {
       </CardHeader>
       <CardContent>
         <AssessmentForm 
-          onDataChange={setFormData} 
+          onFormChange={setFormData} 
           initialData={formData}
           isLoading={isLoading} 
         />
