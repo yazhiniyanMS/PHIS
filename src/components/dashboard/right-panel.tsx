@@ -43,11 +43,11 @@ const LoadingState = () => (
 );
 
 const EmptyState = () => (
-  <div className="flex flex-col items-center justify-center h-full text-center p-8 border-2 border-dashed rounded-lg">
+  <div className="flex flex-col items-center justify-center h-full text-center p-8 border-2 border-dashed rounded-lg bg-card/50 backdrop-blur-sm">
     <BrainCircuit className="w-16 h-16 text-muted-foreground/50 mb-4" />
-    <h3 className="text-xl font-headline font-semibold">BioForecast Awaits</h3>
+    <h3 className="text-xl font-headline font-semibold">AI Simulation Engine</h3>
     <p className="text-muted-foreground mt-2">
-      Complete your Mind Scan on the left to generate predictions.
+      Your twin's foresight engine is offline. Complete the Mind Scan on the left to generate predictions and simulate future states.
     </p>
   </div>
 );
