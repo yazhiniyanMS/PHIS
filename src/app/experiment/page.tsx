@@ -348,7 +348,7 @@ function VisualizationAndOutput({ config, setConfig }: { config: TwinConfig, set
     )
 }
 
-export default function ExperimentPage() {
+export default function ExperimentPage({}: {}) {
   const [config, setConfig] = useState<TwinConfig>(initialTwinConfig);
   const { toast } = useToast();
 
@@ -440,5 +440,3 @@ export default function ExperimentPage() {
     </main>
   );
 }
-
-    
