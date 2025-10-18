@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar as CalendarIcon, FileText, Bot, Target, Zap, Activity } from 'lucide-react';
+import { Calendar as CalendarIcon, FileText, Bot, Target, Zap, Activity, Loader2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { EnergyChart } from '@/components/dashboard/energy-chart';
 import { RiskAssessment } from '@/components/dashboard/risk-assessment';
 import { StressMap } from '@/components/dashboard/stress-map';
 import { AssessmentData, PredictionOutput } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 type DailyReport = {
@@ -120,13 +122,48 @@ const TwinConfigDisplay = ({ config }: { config: TwinConfig }) => {
     )
 }
 
+const LoadingView = () => (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1">
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </CardContent>
+            </Card>
+        </div>
+        <div className="lg:col-span-2">
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-1/2" />
+                </CardHeader>
+                <CardContent>
+                     <div className="col-span-1 lg:col-span-3 flex flex-col items-center justify-center h-full min-h-64">
+                        <Loader2 className="w-12 h-12 text-muted-foreground/50 mb-4 animate-spin" />
+                        <CardTitle>Loading Timeline</CardTitle>
+                        <CardDescription>Fetching your historical health data...</CardDescription>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    </div>
+);
+
 
 export default function AnalyticsPage() {
     const [date, setDate] = useState<Date | undefined>(new Date());
     const [dailyReport, setDailyReport] = useState<DailyReport | null>(null);
     const [twinConfig, setTwinConfig] = useState<TwinConfig | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        setIsLoading(true);
         try {
             const savedConfig = localStorage.getItem('twinConfig');
             if (savedConfig) {
@@ -149,6 +186,7 @@ export default function AnalyticsPage() {
                 setDailyReport(null);
             }
         }
+        setIsLoading(false);
     }, [date]);
 
     return (
@@ -164,6 +202,7 @@ export default function AnalyticsPage() {
                         <Button
                             variant={"outline"}
                             className="w-[280px] justify-start text-left font-normal"
+                            disabled={isLoading}
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {date ? format(date, "PPP") : <span>Pick a date</span>}
@@ -180,24 +219,26 @@ export default function AnalyticsPage() {
                     </Popover>
                 </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                   <div className="lg:col-span-1">
-                        {twinConfig ? <TwinConfigDisplay config={twinConfig} /> : <EmptyState for="config" />}
-                   </div>
-                   <div className="lg:col-span-2">
-                        <Card>
-                             <CardHeader>
-                                <div className="flex items-center gap-3">
-                                    <FileText className="w-6 h-6 text-primary" />
-                                    <CardTitle className="font-headline">Daily Report for {date ? format(date, "PPP") : 'Today'}</CardTitle>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                {dailyReport ? <DailyReportDisplay report={dailyReport} /> : <EmptyState for="report" />}
-                            </CardContent>
-                        </Card>
-                   </div>
-                </div>
+                {isLoading ? <LoadingView /> : (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                       <div className="lg:col-span-1">
+                            {twinConfig ? <TwinConfigDisplay config={twinConfig} /> : <EmptyState for="config" />}
+                       </div>
+                       <div className="lg:col-span-2">
+                            <Card>
+                                 <CardHeader>
+                                    <div className="flex items-center gap-3">
+                                        <FileText className="w-6 h-6 text-primary" />
+                                        <CardTitle className="font-headline">Daily Report for {date ? format(date, "PPP") : 'Today'}</CardTitle>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    {dailyReport ? <DailyReportDisplay report={dailyReport} /> : <EmptyState for="report" />}
+                                </CardContent>
+                            </Card>
+                       </div>
+                    </div>
+                )}
             </div>
         </main>
     )
