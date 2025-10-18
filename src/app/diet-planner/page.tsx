@@ -29,7 +29,7 @@ const LoadingState = () => (
     </div>
 );
 
-export default function DietPlannerPage() {
+export default function DietPlannerPage({}: {}) {
     const [dietPlan, setDietPlan] = useState<GenerateDietPlanOutput | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
