@@ -15,7 +15,7 @@ const words = [
   { text: 'Health', className: 'bottom-1/4 left-1/3 animate-kinetic-3' },
   { text: 'Predict', className: 'bottom-1/3 right-1/3 animate-kinetic-4' },
   { text: 'Wellness', className: 'top-1/2 left-1/3 animate-kinetic-2' },
-  { text: 'Clarity', className: 'bottom-1/2 right-1/4 animate-kinetic-1' },
+  { text: 'Clarity', className: 'bottom-1/2 right-1/4 animate-kinetic-1', },
 ];
 
 
@@ -25,7 +25,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(
-                'absolute text-5xl md:text-7xl font-headline font-bold text-white/10 -translate-x-1/2 -translate-y-1/2 pointer-events-none animate-glow',
+                'absolute text-5xl md:text-7xl font-headline font-bold text-white/20 -translate-x-1/2 -translate-y-1/2 pointer-events-none animate-glow',
                 word.className
             )}>
                 {word.text}
