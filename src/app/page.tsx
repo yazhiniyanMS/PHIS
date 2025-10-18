@@ -1,23 +1,14 @@
 'use client';
 
-import DashboardClient from '@/components/dashboard/dashboard-client';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { StartScreen } from '@/components/dashboard/start-screen';
 
 export default function Home() {
-  const [isStarted, setIsStarted] = useState(false);
+  const router = useRouter();
 
   const handleStart = () => {
-    setIsStarted(true);
+    router.push('/experiment');
   };
 
-  if (!isStarted) {
-    return <StartScreen onStart={handleStart} />;
-  }
-  
-  return (
-    <main className="min-h-screen pt-16">
-      <DashboardClient />
-    </main>
-  );
+  return <StartScreen onStart={handleStart} />;
 }
