@@ -357,10 +357,10 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Recalculating BioTwin...
+              Running Simulation...
             </>
           ) : (
-            'Recalculate My BioTwin'
+            'Run Simulation'
           )}
         </Button>
       </form>

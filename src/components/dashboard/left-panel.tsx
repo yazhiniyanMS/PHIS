@@ -16,8 +16,8 @@ export function LeftPanel({ onAssessmentSubmit, isLoading }: LeftPanelProps) {
       <CardHeader className="flex flex-row items-center gap-3">
         <Bot className="w-6 h-6 text-primary" />
         <div>
-          <CardTitle className="font-headline">Mind Scan</CardTitle>
-          <CardDescription>Your daily self-assessment.</CardDescription>
+          <CardTitle className="font-headline">Simulation Sandbox</CardTitle>
+          <CardDescription>Run "what-if" scenarios on your twin.</CardDescription>
         </div>
       </CardHeader>
       <CardContent>

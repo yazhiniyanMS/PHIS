@@ -85,7 +85,7 @@ export function CenterPanel({ prediction }: { prediction: PredictionOutput | nul
       </div>
       <div className="absolute bottom-4 left-4 right-4 text-center">
         <h2 className="text-lg font-headline font-bold text-foreground">Digital Twin State</h2>
-        <p className="text-xs text-muted-foreground">Live visualization of your twin's biological status.</p>
+        <p className="text-xs text-muted-foreground">Live visualization based on simulation inputs.</p>
       </div>
     </div>
   );
