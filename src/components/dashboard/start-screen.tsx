@@ -25,7 +25,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(
-                'absolute text-5xl md:text-7xl font-headline font-bold text-primary -translate-x-1/2 -translate-y-1/2 pointer-events-none',
+                'absolute text-5xl md:text-7xl font-headline font-bold text-accent -translate-x-1/2 -translate-y-1/2 pointer-events-none',
                 word.className
             )}>
                 {word.text}
