@@ -55,7 +55,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
             "before:animate-shine"
         )}
       >
-        Predict Your Health
+        Start Simulation
       </Button>
     </div>
   );

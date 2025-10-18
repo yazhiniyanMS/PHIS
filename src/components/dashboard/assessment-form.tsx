@@ -19,6 +19,7 @@ import { BatteryFull, BatteryLow, BatteryMedium, Loader2, Leaf, Heart, Brain, Du
 import type { AssessmentData } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Card, CardContent } from '../ui/card';
+import { useEffect } from 'react';
 
 export const assessmentSchema = z.object({
   mood: z.string({ required_error: 'Please select your mood.' }),
@@ -32,7 +33,8 @@ export const assessmentSchema = z.object({
 });
 
 type AssessmentFormProps = {
-  onSubmit: (data: AssessmentData) => void;
+  onDataChange: (data: AssessmentData) => void;
+  initialData: AssessmentData;
   isLoading: boolean;
 };
 
@@ -79,24 +81,21 @@ const workloadTypes = [
   { value: 'Other', icon: <ShieldQuestion className="w-6 h-6" />, description: "Other types of activities." },
 ]
 
-export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
+export function AssessmentForm({ onDataChange, initialData, isLoading }: AssessmentFormProps) {
   const form = useForm<AssessmentData>({
     resolver: zodResolver(assessmentSchema),
-    defaultValues: {
-      mood: 'Good',
-      energy: 'Medium',
-      sleep: 'Okay',
-      focus: 75,
-      diet: 'Balanced',
-      stress: 'Moderate',
-      activity: 'Light',
-      workloadType: 'Work',
-    },
+    defaultValues: initialData,
   });
+
+  const watchedValues = form.watch();
+
+  useEffect(() => {
+    onDataChange(watchedValues);
+  }, [watchedValues, onDataChange]);
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form className="space-y-6">
         <FormField
           control={form.control}
           name="mood"
@@ -108,6 +107,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   onValueChange={field.onChange}
                   value={field.value}
                   className="flex justify-between"
+                  disabled={isLoading}
                 >
                   {moods.map(({ value, emoji }) => (
                     <FormItem key={value}>
@@ -138,6 +138,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                       onValueChange={field.onChange}
                       value={field.value}
                       className="grid grid-cols-3 gap-2"
+                      disabled={isLoading}
                     >
                       {sleepQualities.map(quality => (
                         <FormItem key={quality}>
@@ -167,6 +168,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                     onValueChange={field.onChange}
                     value={field.value}
                     className="flex justify-around items-center h-[40px]"
+                    disabled={isLoading}
                     >
                     {energyLevels.map(({ value, icon }) => (
                         <FormItem key={value}>
@@ -197,6 +199,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   onValueChange={field.onChange}
                   value={field.value}
                   className="grid grid-cols-4 gap-2"
+                  disabled={isLoading}
                 >
                   {workloadTypes.map(({ value, icon, description }) => (
                     <FormItem key={value}>
@@ -241,6 +244,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   onValueChange={field.onChange}
                   value={field.value}
                   className="grid grid-cols-2 gap-2"
+                  disabled={isLoading}
                 >
                   {dietTypes.map(({ value, icon, description }) => (
                      <FormItem key={value}>
@@ -283,6 +287,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   onValueChange={field.onChange}
                   value={field.value}
                   className="grid grid-cols-3 gap-2"
+                  disabled={isLoading}
                 >
                   {stressLevels.map(({value}) => (
                     <FormItem key={value}>
@@ -313,6 +318,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   onValueChange={field.onChange}
                   value={field.value}
                   className="grid grid-cols-4 gap-2"
+                  disabled={isLoading}
                 >
                   {activityLevels.map(({value}) => (
                     <FormItem key={value}>
@@ -346,6 +352,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
                   value={[field.value]}
                   max={100}
                   step={5}
+                  disabled={isLoading}
                 />
               </FormControl>
               <FormMessage />
@@ -353,16 +360,7 @@ export function AssessmentForm({ onSubmit, isLoading }: AssessmentFormProps) {
           )}
         />
 
-        <Button type="submit" className="w-full font-bold" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Running Simulation...
-            </>
-          ) : (
-            'Run Simulation'
-          )}
-        </Button>
+        {/* Removed the submit button as updates are now automatic */}
       </form>
     </Form>
   );

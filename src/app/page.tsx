@@ -1,7 +1,86 @@
 'use client';
 
-import TwinDashboard from '@/components/dashboard/twin-dashboard';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import type { AssessmentData, PredictionOutput } from '@/lib/types';
+import { getHealthPrediction, getRefinedHealthPrediction } from '@/app/actions';
+
+import { LeftPanel } from '@/components/dashboard/left-panel';
+import { CenterPanel } from '@/components/dashboard/center-panel';
+import { RightPanel } from '@/components/dashboard/right-panel';
+import { StartScreen } from '@/components/dashboard/start-screen';
 
 export default function Home() {
-  return <TwinDashboard />;
+  const [prediction, setPrediction] = useState<PredictionOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefining, setIsRefining] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const { toast } = useToast();
+
+  const handleAssessmentSubmit = async (data: AssessmentData) => {
+    // If a simulation is already running, don't start a new one.
+    if (isLoading) return;
+    
+    setIsLoading(true);
+    // Don't clear previous prediction immediately for a smoother UI
+    // setPrediction(null); 
+
+    const result = await getHealthPrediction(data);
+
+    if ('error' in result) {
+      toast({
+        variant: 'destructive',
+        title: 'Prediction Error',
+        description: result.error,
+      });
+      // Keep the old prediction if the new one fails
+    } else {
+      setPrediction(result);
+    }
+    setIsLoading(false);
+  };
+  
+  const handleRefinementSubmit = async (feedback: string) => {
+    if (!prediction) return;
+    setIsRefining(true);
+
+    const result = await getRefinedHealthPrediction({ originalPrediction: prediction, feedback });
+
+    if ('error' in result) {
+      toast({
+        variant: 'destructive',
+        title: 'Refinement Error',
+        description: result.error,
+      });
+    } else {
+      setPrediction(result);
+       toast({
+        title: 'Twin Memory Updated',
+        description: "The AI twin has adjusted its predictions based on your feedback.",
+      });
+    }
+    setIsRefining(false);
+  };
+
+  if (!hasStarted) {
+    return <StartScreen onStart={() => setHasStarted(true)} />;
+  }
+
+  return (
+      <main className="min-h-screen pt-16">
+        <div className="container mx-auto py-12">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:h-[80vh]">
+            <div className="lg:col-span-1 h-full">
+              <LeftPanel onAssessmentSubmit={handleAssessmentSubmit} isLoading={isLoading} />
+            </div>
+            <div className="lg:col-span-1 h-full">
+                <CenterPanel prediction={prediction} />
+            </div>
+            <div className="lg:col-span-1 h-full overflow-y-auto">
+              <RightPanel prediction={prediction} isLoading={isRefining} onRefine={handleRefinementSubmit} />
+            </div>
+            </div>
+        </div>
+    </main>
+  );
 }

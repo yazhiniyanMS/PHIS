@@ -47,7 +47,7 @@ const EmptyState = () => (
     <BrainCircuit className="w-16 h-16 text-muted-foreground/50 mb-4" />
     <h3 className="text-xl font-headline font-semibold">AI Simulation Engine</h3>
     <p className="text-muted-foreground mt-2">
-      Your twin's foresight engine is offline. Complete the Mind Scan on the left to generate predictions and simulate future states.
+      Your twin's foresight engine is offline. Adjust the inputs on the left to generate predictions and simulate future states.
     </p>
   </div>
 );
@@ -93,10 +93,6 @@ const RefinementZone = ({ onRefine, isLoading }: { onRefine: (feedback: string) 
 };
 
 export function RightPanel({ prediction, isLoading, onRefine }: RightPanelProps) {
-  if (isLoading && !prediction) {
-    return <LoadingState />;
-  }
-
   if (!prediction) {
     return <EmptyState />;
   }
@@ -105,7 +101,7 @@ export function RightPanel({ prediction, isLoading, onRefine }: RightPanelProps)
 
   return (
     <div className="relative">
-      {isLoading && prediction && (
+      {isLoading && (
         <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
             <div className="flex items-center gap-2 text-lg font-semibold">
                 <Loader2 className="w-6 h-6 animate-spin"/>

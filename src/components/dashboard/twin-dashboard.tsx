@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { AlertTriangle, BarChart, Brain, Droplet, Flame, Heart, Target, TrendingUp, Bed, Dumbbell, Minus, Plus, Bot, Loader2, Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
@@ -38,7 +38,7 @@ const PredictionBar = ({ prediction }: { prediction: PredictionOutput | null }) 
                 </CardHeader>
                 <CardContent>
                     <div className="flex items-center justify-center text-center text-sm text-muted-foreground h-16">
-                        <p>Run a simulation to generate predictive insights.</p>
+                        <p>Adjust inputs to generate predictive insights.</p>
                     </div>
                 </CardContent>
             </Card>
@@ -48,7 +48,7 @@ const PredictionBar = ({ prediction }: { prediction: PredictionOutput | null }) 
     const { energyPrediction, healthRiskPrediction, stressPatternPrediction } = prediction;
     const fatigueRisk = healthRiskPrediction.riskIndicators.find(r => r.riskType.toLowerCase().includes('burnout') || r.riskType.toLowerCase().includes('fatigue'));
     const highStress = stressPatternPrediction.stressLevel === 'High';
-    const energyDrop = energyPrediction.energyLevels.findIndex((e, i) => i > 0 && e < energyPrediction.energyLevels[i-1]);
+    const energyDropIndex = energyPrediction.energyLevels.findIndex((e, i) => i > 0 && e < energyPrediction.energyLevels[i-1]);
 
 
     return (
@@ -63,19 +63,19 @@ const PredictionBar = ({ prediction }: { prediction: PredictionOutput | null }) 
             <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 <div className="p-3 bg-background/50 rounded-lg">
                     <p className="font-semibold text-destructive">Predicted Fatigue</p>
-                    <p className="text-muted-foreground">{energyDrop !== -1 ? `Energy drop expected in ~${energyDrop + 1} hours` : 'Energy stable for now'}</p>
+                    <p className="text-muted-foreground">{energyDropIndex !== -1 ? `Energy drop expected in ~${energyDropIndex + 1} hours` : 'Energy stable for now'}</p>
                 </div>
                  <div className="p-3 bg-background/50 rounded-lg">
                     <p className="font-semibold text-green-400">Energy Recovery</p>
-                    <p className="text-muted-foreground">Sleep is key to recharge</p>
+                    <p className="text-muted-foreground">{stressPatternPrediction.recommendations.find(r => r.toLowerCase().includes('sleep')) || 'Sleep is key to recharge'}</p>
                 </div>
                  <div className="p-3 bg-background/50 rounded-lg">
                     <p className="font-semibold text-primary">Stress Impact</p>
                     <p className="text-muted-foreground">{highStress ? 'High stress may impact focus' : 'Stress levels appear manageable'}</p>
                 </div>
                 <div className="p-3 bg-background/50 rounded-lg">
-                    <p className="font-semibold">Recommendations</p>
-                    <p className="text-muted-foreground line-clamp-1">{stressPatternPrediction.recommendations[0] || 'Stay hydrated'}</p>
+                    <p className="font-semibold">Top Recommendation</p>
+                    <p className="text-muted-foreground line-clamp-1">{healthRiskPrediction.riskIndicators[0]?.recommendation || stressPatternPrediction.recommendations[0] || 'Stay hydrated'}</p>
                 </div>
             </CardContent>
         </Card>
@@ -98,53 +98,60 @@ export default function TwinDashboard() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleRunSimulation = async () => {
-    setIsLoading(true);
-    setPrediction(null);
-    const assessmentData: AssessmentData = {
-        mood,
-        energy: String(energy),
-        sleep,
-        focus,
-        diet: nutrition,
-        stress,
-        activity,
-        workloadType: workload,
-    };
-    
-    const result = await getHealthPrediction(assessmentData);
-    
-    if ('error' in result) {
-      toast({
-        variant: 'destructive',
-        title: 'Prediction Error',
-        description: result.error,
-      });
-      setPrediction(null);
-    } else {
-      setPrediction(result);
-      toast({
-        title: 'Simulation Complete',
-        description: "Your twin's future state has been predicted.",
-      });
-    }
-
-    setIsLoading(false);
-  };
-
-
   const getStressLevel = () => {
     if (sleep === 'Poor' || activity === 'Sedentary') return 'High';
-    if (sleep === 'Okay' && activity === 'Moderate') return 'Medium';
+    if (sleep === 'Okay' && (activity === 'Moderate' || activity === 'Light')) return 'Medium';
     return 'Low';
   }
+
+  // Effect to run simulation whenever an input changes
+  useEffect(() => {
+    const runSimulation = async () => {
+        setIsLoading(true);
+        const assessmentData: AssessmentData = {
+            mood,
+            energy: String(energy),
+            sleep,
+            focus,
+            diet: nutrition,
+            stress: getStressLevel(),
+            activity,
+            workloadType: workload,
+        };
+        
+        const result = await getHealthPrediction(assessmentData);
+        
+        if ('error' in result) {
+          toast({
+            variant: 'destructive',
+            title: 'Prediction Error',
+            description: result.error,
+          });
+          // Keep old prediction if new one fails
+        } else {
+          setPrediction(result);
+        }
+
+        setIsLoading(false);
+    };
+
+    // Debounce the simulation run
+    const handler = setTimeout(() => {
+        runSimulation();
+    }, 500); // 500ms delay
+
+    return () => {
+        clearTimeout(handler);
+    };
+  }, [energy, sleep, activity, hydration, nutrition, focus, mood, workload, toast]);
+
 
   return (
     <main className="min-h-screen pt-16">
         <div className="container mx-auto py-12">
             <header className="mb-8">
                 <h1 className="text-3xl font-headline font-bold">Welcome, User</h1>
-                <p className="text-muted-foreground">This is your real-time health mirror. Adjust the inputs and run a simulation to see how they affect your twin.</p>
+                <p className="text-muted-foreground">This is your real-time health mirror. Adjust the inputs to see how they affect your twin.</p>
             </header>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <MetricCard icon={<Flame className="w-4 h-4 text-muted-foreground" />} title="Energy Status">
@@ -216,28 +223,20 @@ export default function TwinDashboard() {
                     />
                 </MetricCard>
 
-                <MetricCard icon={<BarChart className="w-4 h-4 text-muted-foreground" />} title="Activity Goal">
-                    <div className="text-2xl font-bold">65%</div>
-                    <p className="text-xs text-muted-foreground">Goal: Stay Healthy</p>
-                </MetricCard>
-
-                <Card className="col-span-1 md:col-span-2 lg:col-span-3">
-                    <CardContent className="p-6 flex items-center justify-center">
-                        <Button size="lg" className="font-bold w-full md:w-auto" onClick={handleRunSimulation} disabled={isLoading}>
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Running Simulation...
-                                </>
-                            ) : (
-                                <>
-                                    <Bot className="mr-2" />
-                                    Run Simulation
-                                </>
-                            )}
-                        </Button>
-                    </CardContent>
-                </Card>
+                <div className="col-span-1 md:col-span-2 lg:col-span-1 relative">
+                    <Card className="h-full flex flex-col justify-center items-center">
+                        <CardContent className="p-6 text-center">
+                            <div className="relative">
+                               <div className="absolute inset-0 flex items-center justify-center">
+                                    {isLoading && <Loader2 className="w-12 h-12 text-primary animate-spin" />}
+                               </div>
+                               <Bot className={`w-24 h-24 text-muted-foreground transition-opacity ${isLoading ? 'opacity-20' : 'opacity-100'}`} />
+                            </div>
+                            <p className="text-sm text-muted-foreground mt-4">AI Simulation Status</p>
+                            <p className="font-semibold">{isLoading ? 'Recalibrating...' : 'Online'}</p>
+                        </CardContent>
+                    </Card>
+                </div>
                 
                 <Separator className="col-span-1 md:col-span-2 lg:col-span-3" />
 

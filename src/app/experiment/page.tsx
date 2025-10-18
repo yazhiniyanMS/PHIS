@@ -23,9 +23,12 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth, useFirestore, useUser } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { initiateAnonymousSignIn, setDocumentNonBlocking } from '@/firebase';
 
 
 const createTwinSchema = z.object({
@@ -43,17 +46,21 @@ type CreateTwinFormValues = z.infer<typeof createTwinSchema>;
 
 function CreateTwinForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState<CreateTwinFormValues | null>(null);
   const router = useRouter();
   const { toast } = useToast();
-  
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user } = useUser();
+
   const form = useForm<CreateTwinFormValues>({
     resolver: zodResolver(createTwinSchema),
     defaultValues: {
-      name: '',
-      age: 0,
-      weight: 0,
-      height: 0,
-      region: '',
+      name: 'User',
+      age: 30,
+      weight: 70,
+      height: 175,
+      region: 'California, USA',
       foodType: 'Non-Vegetarian',
       activityLevel: 'Moderate',
       goals: 'Stay Healthy',
@@ -62,9 +69,17 @@ function CreateTwinForm() {
 
   const onSubmit = (data: CreateTwinFormValues) => {
     setIsLoading(true);
-    
-    // Mock saving data
-    setTimeout(() => {
+    setFormData(data); // Store form data
+    initiateAnonymousSignIn(auth); // Trigger anonymous sign-in
+  };
+  
+  useEffect(() => {
+    // This effect runs when the user is authenticated and form data is available
+    if (user && formData && firestore) {
+      const userDocRef = doc(firestore, 'users', user.uid);
+      
+      setDocumentNonBlocking(userDocRef, formData, { merge: true });
+
       toast({
           title: "Digital Twin Created!",
           description: "Redirecting you to the main dashboard.",
@@ -73,8 +88,9 @@ function CreateTwinForm() {
       // Redirect to dashboard
       router.push('/');
       setIsLoading(false);
-    }, 1000);
-  };
+      setFormData(null); // Reset form data
+    }
+  }, [user, formData, firestore, router, toast]);
 
   return (
     <Card className="max-w-2xl mx-auto bg-card/70 backdrop-blur-sm">

@@ -13,7 +13,7 @@ const HumanBody = ({ prediction }: { prediction: PredictionOutput | null }) => {
     const mediumRisk = prediction.healthRiskPrediction.riskIndicators.find(r => r.riskLevel === 'Moderate');
 
     if (highRisk) return { color: 'hsl(0, 70%, 50%)', level: 'High' };
-    if (mediumRisk) return { color: 'hsl(var(--primary))', level: 'Medium' };
+    if (mediumRisk) return { color: 'hsl(39, 90%, 50%)', level: 'Medium' };
     return { color: 'hsl(120, 70%, 50%)', level: 'Low' };
   };
 
@@ -92,7 +92,6 @@ export function CenterPanel({ prediction }: { prediction: PredictionOutput | nul
 }
 
 // Add this CSS for the grid pattern to globals.css if it's not there
-// This is a placeholder, as I can't edit globals.css directly here.
 // In your globals.css:
 // @tailwind utilities {
 //   .bg-grid-pattern {
