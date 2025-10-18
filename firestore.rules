@@ -1,38 +1,41 @@
 /**
- * @fileoverview Firestore Security Rules for the PHIS application.
+ * @fileoverview Firestore Security Rules for PHIS application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model. Each user has full control over their profile, assessments, and forecasts.
+ * This ruleset enforces a strict user-ownership model for all data within the PHIS application. Each user has exclusive access to their profile data, daily assessments, and health forecasts.
  *
  * Data Structure:
- * - User profiles are stored in `/users/{userId}`.
- * - Daily assessments are stored in `/users/{userId}/dailyAssessments/{dailyAssessmentId}`.
- * - Health forecasts are stored in `/users/{userId}/healthForecasts/{healthForecastId}`.
+ * - User profiles are stored in the `/users/{userId}` collection.
+ * - Daily assessments are stored in the `/users/{userId}/dailyAssessments/{dailyAssessmentId}` subcollection.
+ * - Health forecasts are stored in the `/users/{userId}/healthForecasts/{healthForecastId}` subcollection.
  *
  * Key Security Decisions:
- * - Users can only access their own data.
- * - Listing other user's profiles is disallowed.
- * - No public data access is permitted.
+ * - Users can only create, read, update, and delete their own profile and associated data.
+ * - Listing all users or assessments/forecasts across users is disallowed.
  *
  * Denormalization for Authorization:
- * The `userProfileId` field in `DailyAssessment` and `HealthForecast` documents is used to enforce ownership and must match the `userId` in the path.
+ *  - The `userProfileId` field in `DailyAssessment` and `HealthForecast` documents is used to enforce ownership, and must match the `userId` in the path.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (create) - User with UID 'user123' can create a profile document at /users/user123 if the 'id' field matches.
-     * @allow (get, update, delete) - User with UID 'user123' can read, update, or delete their profile document at /users/user123.
-     * @deny (create) - User with UID 'user456' cannot create a profile document at /users/user123.
-     * @deny (update, delete) - User with UID 'user456' cannot update or delete the profile document at /users/user123.
-     * @principle Enforces document ownership and validates the user ID on creation.
+     * @allow (create) - Authenticated user can create their own profile if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user can get, update, or delete their own profile.
+     * @deny (create) - Authenticated user cannot create a profile for another user.
+     * @deny (get, update, delete) - Authenticated user cannot get, update, or delete another user's profile.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
       function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
 
       function isExistingOwner(userId) {
@@ -47,20 +50,24 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to daily assessment documents within a user's profile.
+     * @description Enforces user-ownership for daily assessments.
      * @path /users/{userId}/dailyAssessments/{dailyAssessmentId}
-     * @allow (create) - User with UID 'user123' can create a daily assessment document at /users/user123/dailyAssessments/assessment456 if the 'userProfileId' field matches.
-     * @allow (get, list, update, delete) - User with UID 'user123' can read, list, update, or delete their daily assessment documents at /users/user123/dailyAssessments/{dailyAssessmentId}.
-     * @deny (create) - User with UID 'user456' cannot create a daily assessment document at /users/user123/dailyAssessments/assessment456.
-     * @deny (update, delete) - User with UID 'user456' cannot update or delete the daily assessment document at /users/user123/dailyAssessments/{dailyAssessmentId}.
-     * @principle Enforces document ownership and validates the user ID on creation.
+     * @allow (create) - Authenticated user can create a daily assessment for themselves if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user can get, update, or delete their own daily assessments.
+     * @deny (create) - Authenticated user cannot create a daily assessment for another user.
+     * @deny (get, update, delete) - Authenticated user cannot get, update, or delete another user's daily assessments.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/dailyAssessments/{dailyAssessmentId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+      function isSignedIn() {
+        return request.auth != null;
       }
 
-       function isExistingOwner(userId) {
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
 
@@ -72,20 +79,24 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to health forecast documents within a user's profile.
+     * @description Enforces user-ownership for health forecasts.
      * @path /users/{userId}/healthForecasts/{healthForecastId}
-     * @allow (create) - User with UID 'user123' can create a health forecast document at /users/user123/healthForecasts/forecast789 if the 'userProfileId' field matches.
-     * @allow (get, list, update, delete) - User with UID 'user123' can read, list, update, or delete their health forecast documents at /users/user123/healthForecasts/{healthForecastId}.
-     * @deny (create) - User with UID 'user456' cannot create a health forecast document at /users/user123/healthForecasts/forecast789.
-     * @deny (update, delete) - User with UID 'user456' cannot update or delete the health forecast document at /users/user123/healthForecasts/{healthForecastId}.
-     * @principle Enforces document ownership and validates the user ID on creation.
+     * @allow (create) - Authenticated user can create a health forecast for themselves if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user can get, update, or delete their own health forecasts.
+     * @deny (create) - Authenticated user cannot create a health forecast for another user.
+     * @deny (get, update, delete) - Authenticated user cannot get, update, or delete another user's health forecasts.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/healthForecasts/{healthForecastId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
+      function isSignedIn() {
+        return request.auth != null;
       }
 
-       function isExistingOwner(userId) {
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
 
