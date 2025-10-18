@@ -1,18 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { Skeleton } from '../ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { AlertTriangle, BarChart, Brain, Droplet, Flame, Heart, Target, TrendingUp, Bed, Dumbbell, Minus, Plus } from 'lucide-react';
+import { AlertTriangle, BarChart, Brain, Droplet, Flame, Heart, Target, TrendingUp, Bed, Dumbbell, Minus, Plus, Bot, Loader2, Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Slider } from '../ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
+import { getHealthPrediction } from '@/app/actions';
+import type { PredictionOutput, AssessmentData } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { Separator } from '../ui/separator';
 
-const MetricCard = ({ icon, title, children }: { icon: React.ReactNode, title: string, children: React.ReactNode }) => (
-    <Card className="bg-card/70 backdrop-blur-sm">
+const MetricCard = ({ icon, title, children, className }: { icon: React.ReactNode, title: string, children: React.ReactNode, className?: string }) => (
+    <Card className={`bg-card/70 backdrop-blur-sm ${className}`}>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">{title}</CardTitle>
             {icon}
@@ -23,27 +26,61 @@ const MetricCard = ({ icon, title, children }: { icon: React.ReactNode, title: s
     </Card>
 );
 
-const PredictionBar = () => (
-    <Card className="col-span-1 md:col-span-2 lg:col-span-3">
-        <CardHeader>
-            <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-accent" />
-                <CardTitle>Prediction Bar</CardTitle>
-            </div>
-            <CardDescription>Future state simulation based on current data.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <div className="flex items-center gap-4">
-                <span className="text-sm">Now</span>
-                <Progress value={33} className="flex-1" />
-                <div className="flex flex-col items-center">
-                    <p className="text-sm font-bold text-destructive">Fatigue</p>
-                    <p className="text-xs text-muted-foreground">in 4 hours</p>
+const PredictionBar = ({ prediction }: { prediction: PredictionOutput | null }) => {
+    if (!prediction) {
+        return (
+            <Card className="col-span-1 md:col-span-2 lg:col-span-3">
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <Zap className="w-5 h-5 text-muted-foreground" />
+                        <CardTitle>Prediction Engine Offline</CardTitle>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex items-center justify-center text-center text-sm text-muted-foreground h-16">
+                        <p>Run a simulation to generate predictive insights.</p>
+                    </div>
+                </CardContent>
+            </Card>
+        )
+    }
+
+    const { energyPrediction, healthRiskPrediction, stressPatternPrediction } = prediction;
+    const fatigueRisk = healthRiskPrediction.riskIndicators.find(r => r.riskType.toLowerCase().includes('burnout') || r.riskType.toLowerCase().includes('fatigue'));
+    const highStress = stressPatternPrediction.stressLevel === 'High';
+    const energyDrop = energyPrediction.energyLevels.findIndex((e, i) => i > 0 && e < energyPrediction.energyLevels[i-1]);
+
+
+    return (
+        <Card className="col-span-1 md:col-span-2 lg:col-span-3 bg-gradient-to-r from-primary/10 to-accent/10">
+            <CardHeader>
+                <div className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-accent" />
+                    <CardTitle>Predictive Insights</CardTitle>
                 </div>
-            </div>
-        </CardContent>
-    </Card>
-);
+                <CardDescription>Your twin's forecast based on the latest simulation.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <div className="p-3 bg-background/50 rounded-lg">
+                    <p className="font-semibold text-destructive">Predicted Fatigue</p>
+                    <p className="text-muted-foreground">{energyDrop !== -1 ? `Energy drop expected in ~${energyDrop + 1} hours` : 'Energy stable for now'}</p>
+                </div>
+                 <div className="p-3 bg-background/50 rounded-lg">
+                    <p className="font-semibold text-green-400">Energy Recovery</p>
+                    <p className="text-muted-foreground">Sleep is key to recharge</p>
+                </div>
+                 <div className="p-3 bg-background/50 rounded-lg">
+                    <p className="font-semibold text-primary">Stress Impact</p>
+                    <p className="text-muted-foreground">{highStress ? 'High stress may impact focus' : 'Stress levels appear manageable'}</p>
+                </div>
+                <div className="p-3 bg-background/50 rounded-lg">
+                    <p className="font-semibold">Recommendations</p>
+                    <p className="text-muted-foreground line-clamp-1">{stressPatternPrediction.recommendations[0] || 'Stay hydrated'}</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
 
 
 export default function TwinDashboard() {
@@ -51,7 +88,49 @@ export default function TwinDashboard() {
   const [sleep, setSleep] = useState('Good');
   const [activity, setActivity] = useState('Moderate');
   const [hydration, setHydration] = useState(6);
-  const [nutrition, setNutrition] = useState('');
+  const [nutrition, setNutrition] = useState('Salad');
+  const [focus, setFocus] = useState(75);
+  const [mood, setMood] = useState('Good');
+  const [workload, setWorkload] = useState('Work');
+  const [stress, setStress] = useState('Low');
+
+  const [prediction, setPrediction] = useState<PredictionOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleRunSimulation = async () => {
+    setIsLoading(true);
+    setPrediction(null);
+    const assessmentData: AssessmentData = {
+        mood,
+        energy: String(energy),
+        sleep,
+        focus,
+        diet: nutrition,
+        stress,
+        activity,
+        workloadType: workload,
+    };
+    
+    const result = await getHealthPrediction(assessmentData);
+    
+    if ('error' in result) {
+      toast({
+        variant: 'destructive',
+        title: 'Prediction Error',
+        description: result.error,
+      });
+      setPrediction(null);
+    } else {
+      setPrediction(result);
+      toast({
+        title: 'Simulation Complete',
+        description: "Your twin's future state has been predicted.",
+      });
+    }
+
+    setIsLoading(false);
+  };
 
 
   const getStressLevel = () => {
@@ -65,9 +144,9 @@ export default function TwinDashboard() {
         <div className="container mx-auto py-12">
             <header className="mb-8">
                 <h1 className="text-3xl font-headline font-bold">Welcome, User</h1>
-                <p className="text-muted-foreground">This is your real-time health mirror. Adjust the inputs to see how they affect your twin.</p>
+                <p className="text-muted-foreground">This is your real-time health mirror. Adjust the inputs and run a simulation to see how they affect your twin.</p>
             </header>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:col-span-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <MetricCard icon={<Flame className="w-4 h-4 text-muted-foreground" />} title="Energy Status">
                     <div className="text-2xl font-bold">{energy}%</div>
                     <p className="text-xs text-muted-foreground">Current vitality level</p>
@@ -98,8 +177,9 @@ export default function TwinDashboard() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="Sedentary">Sedentary</SelectItem>
+                                    <SelectItem value="Light">Light</SelectItem>
                                     <SelectItem value="Moderate">Moderate</SelectItem>
-                                    <SelectItem value="Active">Active</SelectItem>
+                                    <SelectItem value="Vigorous">Vigorous</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -107,8 +187,9 @@ export default function TwinDashboard() {
                 </MetricCard>
 
                 <MetricCard icon={<Brain className="w-4 h-4 text-muted-foreground" />} title="Cognitive Load">
-                    <div className="text-2xl font-bold">Optimal</div>
-                    <p className="text-xs text-muted-foreground">Simulated mental fatigue</p>
+                    <div className="text-2xl font-bold">{focus}%</div>
+                    <p className="text-xs text-muted-foreground">Simulated mental focus</p>
+                     <Slider value={[focus]} onValueChange={(val) => setFocus(val[0])} className="mt-4" />
                 </MetricCard>
 
                 <MetricCard icon={<Droplet className="w-4 h-4 text-muted-foreground" />} title="Hydration">
@@ -140,40 +221,29 @@ export default function TwinDashboard() {
                     <p className="text-xs text-muted-foreground">Goal: Stay Healthy</p>
                 </MetricCard>
 
-                <PredictionBar />
+                <Card className="col-span-1 md:col-span-2 lg:col-span-3">
+                    <CardContent className="p-6 flex items-center justify-center">
+                        <Button size="lg" className="font-bold w-full md:w-auto" onClick={handleRunSimulation} disabled={isLoading}>
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Running Simulation...
+                                </>
+                            ) : (
+                                <>
+                                    <Bot className="mr-2" />
+                                    Run Simulation
+                                </>
+                            )}
+                        </Button>
+                    </CardContent>
+                </Card>
+                
+                <Separator className="col-span-1 md:col-span-2 lg:col-span-3" />
+
+                <PredictionBar prediction={prediction} />
             </div>
         </div>
     </main>
   );
 }
-
-const DashboardLoadingSkeleton = () => (
-    <div className="container mx-auto py-24 animate-pulse">
-        <Skeleton className="h-10 w-1/3 mb-8" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-                <Card key={i}>
-                    <CardHeader><Skeleton className="h-5 w-3/4" /></CardHeader>
-                    <CardContent>
-                        <Skeleton className="h-8 w-1/2 mb-2" />
-                        <Skeleton className="h-4 w-full" />
-                    </CardContent>
-                </Card>
-            ))}
-            <Card className="col-span-1 md:col-span-2 lg:col-span-3">
-                 <CardHeader><Skeleton className="h-5 w-1/4" /></CardHeader>
-                 <CardContent><Skeleton className="h-10 w-full" /></CardContent>
-            </Card>
-        </div>
-    </div>
-);
-
-const DashboardError = ({ error }: { error: Error }) => (
-    <div className="container mx-auto py-24">
-        <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error Loading Dashboard</AlertTitle>
-            <AlertDescription>{error.message}</AlertDescription>
-        </Alert>
-    </div>
-);

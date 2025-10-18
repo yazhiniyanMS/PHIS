@@ -42,7 +42,7 @@ export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRi
 export const PredictHealthRisksAndAlertUserOutputSchema = z.object({
   riskIndicators: z.array(
     z.object({
-      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular).'),
+      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular, Fatigue).'),
       riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
       recommendation: z.string().describe('Recommended intervention.'),
     })
