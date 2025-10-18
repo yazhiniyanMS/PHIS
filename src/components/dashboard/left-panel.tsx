@@ -17,7 +17,7 @@ export function LeftPanel({ onAssessmentSubmit, isLoading }: LeftPanelProps) {
         <Bot className="w-6 h-6 text-primary" />
         <div>
           <CardTitle className="font-headline">Simulation Sandbox</CardTitle>
-          <CardDescription>Run "what-if" scenarios on your twin.</CardDescription>
+          <CardDescription>Predict disease</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
