@@ -1,8 +1,5 @@
 'use client';
 
-import { useDoc, useUser } from '@/firebase';
-import { doc, FirestoreError } from 'firebase/firestore';
-import { useFirestore } from '@/firebase/provider';
 import { Skeleton } from '../ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { AlertTriangle, BarChart, Brain, Droplet, Flame, Heart, Target, TrendingUp } from 'lucide-react';
@@ -46,30 +43,11 @@ const PredictionBar = () => (
 
 
 export default function TwinDashboard() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const userDocRef = user ? doc(firestore, 'users', user.uid) : null;
-  const { data: userProfile, isLoading, error } = useDoc(userDocRef);
+  const userProfile = {
+      name: 'User',
+      goals: 'Stay Healthy',
+  };
 
-  if (isLoading) {
-    return <DashboardLoadingSkeleton />;
-  }
-
-  if (error) {
-    return <DashboardError error={error} />;
-  }
-  
-  if (!userProfile) {
-    return (
-        <div className="container mx-auto py-24">
-            <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Profile Not Found</AlertTitle>
-                <AlertDescription>We couldn&apos;t find a digital twin profile for your account.</AlertDescription>
-            </Alert>
-        </div>
-    )
-  }
 
   return (
     <main className="min-h-screen pt-16">
@@ -114,7 +92,7 @@ const DashboardLoadingSkeleton = () => (
     </div>
 );
 
-const DashboardError = ({ error }: { error: FirestoreError | Error }) => (
+const DashboardError = ({ error }: { error: Error }) => (
     <div className="container mx-auto py-24">
         <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />

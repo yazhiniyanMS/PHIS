@@ -23,15 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, UserPlus } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import {
-  initiateAnonymousSignIn,
-  setDocumentNonBlocking,
-  useAuth,
-  useFirestore,
-  useUser,
-} from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
@@ -51,12 +43,6 @@ type CreateTwinFormValues = z.infer<typeof createTwinSchema>;
 
 function CreateTwinForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [formData, setFormData] = useState<CreateTwinFormValues | null>(null);
-
-  const auth = useAuth();
-  const firestore = useFirestore();
-  const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
   
@@ -76,16 +62,9 @@ function CreateTwinForm() {
 
   const onSubmit = (data: CreateTwinFormValues) => {
     setIsLoading(true);
-    setFormData(data);
-    initiateAnonymousSignIn(auth);
-  };
-  
-  useEffect(() => {
-    if (user && formData && !isSaving) {
-      setIsSaving(true);
-      const userDocRef = doc(firestore, 'users', user.uid);
-      setDocumentNonBlocking(userDocRef, formData, {});
-      
+    
+    // Mock saving data
+    setTimeout(() => {
       toast({
           title: "Digital Twin Created!",
           description: "Redirecting you to the main dashboard.",
@@ -93,8 +72,9 @@ function CreateTwinForm() {
 
       // Redirect to dashboard
       router.push('/');
-    }
-  }, [user, formData, isSaving, firestore, router, toast]);
+      setIsLoading(false);
+    }, 1000);
+  };
 
   return (
     <Card className="max-w-2xl mx-auto bg-card/70 backdrop-blur-sm">
