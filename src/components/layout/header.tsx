@@ -25,6 +25,9 @@ export function Header() {
                 <TabsTrigger value="/" asChild>
                   <Link href="/">PHIS</Link>
                 </TabsTrigger>
+                <TabsTrigger value="/twin" asChild>
+                  <Link href="/">Twin</Link>
+                </TabsTrigger>
                 <TabsTrigger value="/diet-planner" asChild>
                   <Link href="/diet-planner">Diet Planner</Link>
                 </TabsTrigger>
