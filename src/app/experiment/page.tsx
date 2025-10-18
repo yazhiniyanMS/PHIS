@@ -219,7 +219,7 @@ function CreateTwinForm() {
                 <FormField
                   control={form.control}
                   name="goals"
-                  render={({ field })_ => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormLabel>Goals</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
