@@ -38,7 +38,7 @@ export default function Home() {
       setPrediction(result);
     }
     setIsLoading(false);
-  }, [toast]);
+  }, [isLoading, toast]);
   
   const handleRefinementSubmit = async (feedback: string) => {
     if (!prediction) return;

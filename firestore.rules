@@ -1,54 +1,102 @@
 /**
- * @fileoverview Firestore Security Rules for the PHIS application.
+ * @fileoverview Firestore Security Rules for PHIS application.
  *
  * Core Philosophy:
- * This ruleset provides open access to all data within the application, effectively removing all authentication requirements as requested by the user. This is intended for prototyping purposes ONLY and should NEVER be used in a production environment.
+ * This ruleset enforces a strict user-ownership model for all data stored in Firestore.
+ * Only the authenticated user who owns a specific document or data tree can read and write to it.
  *
  * Data Structure:
- * All data is nested under /users/{userId}, with subcollections for dailyAssessments and healthForecasts.
+ * All data is nested under `/users/{userId}`, ensuring clear ownership and isolation.
+ * - `/users/{userId}`: Contains the UserProfile document.
+ * - `/users/{userId}/dailyAssessments/{dailyAssessmentId}`: Contains DailyAssessment documents.
+ * - `/users/{userId}/healthForecasts/{healthForecastId}`: Contains HealthForecast documents.
  *
  * Key Security Decisions:
- * - Authentication has been completely disabled to fulfill user request. This means that any user can read, write, update, and delete any data in the database.
- * - This configuration is extremely insecure and should be used ONLY for local development and prototyping.
+ * - User listing is disallowed for privacy.
+ * - All write operations are strictly controlled by ownership checks, preventing unauthorized data modification or deletion.
+ * - The rules explicitly deny any ambiguous or unhandled access scenarios, ensuring a secure default posture.
+ *
+ * Denormalization for Authorization:
+ * The data structure is designed to avoid `get()` calls by nesting all user-specific data under the `/users/{userId}` path.
+ * This allows rules to directly check ownership based on the path without needing to read additional documents.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants open access to user profile data.
+     * @description Secures the UserProfile document, ensuring only the owner can read and write.
      * @path /users/{userId}
-     * @allow (create) Any user can create a user profile.
-     * @allow (get, list) Any user can read user profile data.
-     * @allow (update, delete) Any user can update/delete user profile data.
-     * @principle Authentication is disabled
+     * @allow (create) - Authenticated user with UID 'user_abc' can create their profile document at /users/user_abc if the document's `id` field also equals 'user_abc'.
+     * @allow (get, update, delete) - Authenticated user with UID 'user_abc' can get, update, or delete their profile document at /users/user_abc.
+     * @deny (create) - Authenticated user with UID 'user_def' cannot create a profile document at /users/user_abc.
+     * @deny (get, update, delete) - Authenticated user with UID 'user_def' cannot get, update, or delete the profile document at /users/user_abc.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      allow get, list, create, update, delete: if true;
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Grants open access to daily assessment data.
+     * @description Secures the DailyAssessment documents, ensuring only the owner can read and write.
      * @path /users/{userId}/dailyAssessments/{dailyAssessmentId}
-     * @allow (create) Any user can create a daily assessment.
-     * @allow (get, list) Any user can read daily assessment data.
-     * @allow (update, delete) Any user can update/delete daily assessment data.
-     * @principle Authentication is disabled
+     * @allow (create) - Authenticated user with UID 'user_abc' can create a daily assessment document under /users/user_abc/dailyAssessments/assessment_123.
+     * @allow (get, list, update, delete) - Authenticated user with UID 'user_abc' can get, list, update, or delete their daily assessment documents under /users/user_abc/dailyAssessments/{dailyAssessmentId}.
+     * @deny (create) - Authenticated user with UID 'user_def' cannot create a daily assessment document under /users/user_abc/dailyAssessments/assessment_123.
+     * @deny (get, list, update, delete) - Authenticated user with UID 'user_def' cannot get, list, update, or delete daily assessment documents under /users/user_abc/dailyAssessments/{dailyAssessmentId}.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/dailyAssessments/{dailyAssessmentId} {
-      allow get, list, create, update, delete: if true;
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Grants open access to health forecast data.
+     * @description Secures the HealthForecast documents, ensuring only the owner can read and write.
      * @path /users/{userId}/healthForecasts/{healthForecastId}
-     * @allow (create) Any user can create a health forecast.
-     * @allow (get, list) Any user can read health forecast data.
-     * @allow (update, delete) Any user can update/delete health forecast data.
-     * @principle Authentication is disabled
+     * @allow (create) - Authenticated user with UID 'user_abc' can create a health forecast document under /users/user_abc/healthForecasts/forecast_123.
+     * @allow (get, list, update, delete) - Authenticated user with UID 'user_abc' can get, list, update, or delete their health forecast documents under /users/user_abc/healthForecasts/{healthForecastId}.
+     * @deny (create) - Authenticated user with UID 'user_def' cannot create a health forecast document under /users/user_abc/healthForecasts/forecast_123.
+     * @deny (get, list, update, delete) - Authenticated user with UID 'user_def' cannot get, list, update, or delete health forecast documents under /users/user_abc/healthForecasts/{healthForecastId}.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/healthForecasts/{healthForecastId} {
-      allow get, list, create, update, delete: if true;
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
