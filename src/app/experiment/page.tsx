@@ -100,14 +100,6 @@ function CreateTwinForm() {
                     />
                 </div>
 
-                 <div className="text-center my-4">
-                  <p className="text-sm text-muted-foreground">or</p>
-                </div>
-                
-                <Button variant="outline" className="w-full">
-                    Sign In with Google
-                </Button>
-
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <FormField
                       control={form.control}
@@ -227,7 +219,7 @@ function CreateTwinForm() {
                 <FormField
                   control={form.control}
                   name="goals"
-                  render={({ field }) => (
+                  render={({ field })_ => (
                     <FormItem>
                       <FormLabel>Goals</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
