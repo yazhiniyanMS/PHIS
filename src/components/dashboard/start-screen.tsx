@@ -10,12 +10,12 @@ type StartScreenProps = {
 };
 
 const words = [
-  { text: 'Energy', className: 'top-1/4 left-1/4 animate-kinetic-1' },
-  { text: 'Focus', className: 'top-1/3 right-1/4 animate-kinetic-2' },
-  { text: 'Health', className: 'bottom-1/4 left-1/3 animate-kinetic-3' },
-  { text: 'Predict', className: 'bottom-1/3 right-1/3 animate-kinetic-4' },
-  { text: 'Wellness', className: 'top-1/2 left-1/3 animate-kinetic-2' },
-  { text: 'Clarity', className: 'bottom-1/2 right-1/4 animate-kinetic-1', },
+  { text: 'Energy', className: 'top-1/4 left-1/4 animate-kinetic-1 text-chart-1' },
+  { text: 'Focus', className: 'top-1/3 right-1/4 animate-kinetic-2 text-chart-2' },
+  { text: 'Health', className: 'bottom-1/4 left-1/3 animate-kinetic-3 text-chart-3' },
+  { text: 'Predict', className: 'bottom-1/3 right-1/3 animate-kinetic-4 text-chart-4' },
+  { text: 'Wellness', className: 'top-1/2 left-1/3 animate-kinetic-2 text-chart-5' },
+  { text: 'Clarity', className: 'bottom-1/2 right-1/4 animate-kinetic-1 text-chart-2', },
 ];
 
 
@@ -25,7 +25,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(
-                'absolute text-5xl md:text-7xl font-headline font-bold text-accent -translate-x-1/2 -translate-y-1/2 pointer-events-none',
+                'absolute text-5xl md:text-7xl font-headline font-bold -translate-x-1/2 -translate-y-1/2 pointer-events-none',
                 word.className
             )}>
                 {word.text}
