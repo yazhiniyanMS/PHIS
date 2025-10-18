@@ -4,6 +4,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
+import { FirebaseClientProvider } from '@/firebase';
 
 const exo2 = Exo_2({
   subsets: ['latin'],
@@ -28,9 +29,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={cn('font-body antialiased', exo2.variable, firaCode.variable)}>
-        <Header />
-        {children}
-        <Toaster />
+        <FirebaseClientProvider>
+          <Header />
+          {children}
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

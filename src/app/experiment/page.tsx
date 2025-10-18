@@ -24,7 +24,18 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+  initiateAnonymousSignIn,
+  setDocumentNonBlocking,
+  useAuth,
+  useFirestore,
+  useUser,
+} from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+
 
 const createTwinSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -41,6 +52,14 @@ type CreateTwinFormValues = z.infer<typeof createTwinSchema>;
 
 function CreateTwinForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState<CreateTwinFormValues | null>(null);
+
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const router = useRouter();
+  const { toast } = useToast();
   
   const form = useForm<CreateTwinFormValues>({
     resolver: zodResolver(createTwinSchema),
@@ -51,12 +70,25 @@ function CreateTwinForm() {
 
   const onSubmit = (data: CreateTwinFormValues) => {
     setIsLoading(true);
-    console.log(data);
-    // Here you would typically handle form submission, e.g., sign up the user
-    setTimeout(() => {
-        setIsLoading(false);
-    }, 2000);
+    setFormData(data);
+    initiateAnonymousSignIn(auth);
   };
+  
+  useEffect(() => {
+    if (user && formData && !isSaving) {
+      setIsSaving(true);
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, formData, {});
+      
+      toast({
+          title: "Digital Twin Created!",
+          description: "Redirecting you to the main dashboard.",
+      });
+
+      // Redirect to dashboard
+      router.push('/');
+    }
+  }, [user, formData, isSaving, firestore, router, toast]);
 
   return (
     <Card className="max-w-2xl mx-auto bg-card/70 backdrop-blur-sm">
@@ -252,5 +284,3 @@ export default function ExperimentPage() {
     </main>
   );
 }
-
-    

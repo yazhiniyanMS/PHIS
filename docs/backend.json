@@ -4,30 +4,53 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's profile within the PHIS application.",
+      "description": "Represents a user's profile within the PHIS application, containing their physical and lifestyle data.",
       "properties": {
-        "id": {
+        "name": {
           "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
+          "description": "User's full name."
         },
-        "gender": {
-          "type": "string",
-          "description": "User's gender."
+        "age": {
+          "type": "number",
+          "description": "User's age in years."
         },
-        "ageRange": {
-          "type": "string",
-          "description": "User's age range."
+        "weight": {
+          "type": "number",
+          "description": "User's weight in kilograms."
         },
-        "activityType": {
+        "height": {
+          "type": "number",
+          "description": "User's height in centimeters."
+        },
+        "region": {
           "type": "string",
-          "description": "User's primary activity type (Study/Work/Rest)."
+          "description": "User's geographical region."
+        },
+        "foodType": {
+          "type": "string",
+          "enum": ["Vegan", "Vegetarian", "Non-Vegetarian"],
+          "description": "User's dietary preference."
+        },
+        "activityLevel": {
+          "type": "string",
+          "enum": ["Sedentary", "Moderate", "Active"],
+          "description": "User's typical physical activity level."
+        },
+        "goals": {
+          "type": "string",
+          "enum": ["Stay Healthy", "Build Muscle", "Lose Fat", "Boost Focus / Mental Energy"],
+          "description": "User's primary health and wellness goal."
         }
       },
       "required": [
-        "id",
-        "gender",
-        "ageRange",
-        "activityType"
+        "name",
+        "age",
+        "weight",
+        "height",
+        "region",
+        "foodType",
+        "activityLevel",
+        "goals"
       ]
     },
     "DailyAssessment": {
