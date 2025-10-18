@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -65,6 +64,13 @@ function CreateTwinForm() {
     resolver: zodResolver(createTwinSchema),
     defaultValues: {
       name: '',
+      age: 0,
+      weight: 0,
+      height: 0,
+      region: '',
+      foodType: 'Non-Vegetarian',
+      activityLevel: 'Moderate',
+      goals: 'Stay Healthy',
     },
   });
 
