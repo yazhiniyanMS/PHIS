@@ -25,7 +25,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(
-                'absolute text-5xl md:text-7xl font-headline font-bold text-white -translate-x-1/2 -translate-y-1/2 pointer-events-none',
+                'absolute text-5xl md:text-7xl font-headline font-bold text-primary -translate-x-1/2 -translate-y-1/2 pointer-events-none',
                 word.className
             )}>
                 {word.text}
@@ -34,7 +34,7 @@ export function StartScreen({ onStart }: StartScreenProps) {
       </div>
 
         <div className='relative mb-8 z-10'>
-            <BrainCircuit className="w-24 h-24 text-primary animate-glow" />
+            <BrainCircuit className="w-24 h-24 text-primary" />
             <Zap className="w-8 h-8 text-accent absolute -top-2 -right-2 animate-ping" />
         </div>
       <h1 className="text-4xl md:text-5xl font-headline font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-4 z-10">
