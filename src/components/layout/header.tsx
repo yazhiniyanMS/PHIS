@@ -23,10 +23,10 @@ export function Header() {
             <Tabs value={pathname} className="w-full">
               <TabsList>
                 <TabsTrigger value="/" asChild>
-                  <Link href="/">PHIS</Link>
+                  <Link href="/">AI Twin</Link>
                 </TabsTrigger>
                 <TabsTrigger value="/experiment" asChild>
-                  <Link href="/experiment">Experiment</Link>
+                  <Link href="/experiment">Create</Link>
                 </TabsTrigger>
                 <TabsTrigger value="/diet-planner" asChild>
                   <Link href="/diet-planner">Diet Planner</Link>

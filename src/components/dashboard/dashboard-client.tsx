@@ -60,21 +60,7 @@ export default function DashboardClient() {
   return (
     <div className="relative min-h-screen w-full">
       <div className="py-12 container mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-3">
-            <LeftPanel onAssessmentSubmit={handleAssessmentSubmit} isLoading={isLoading} />
-          </div>
-          <div className="lg:col-span-5">
-            <CenterPanel prediction={prediction} />
-          </div>
-          <div className="lg:col-span-4">
-            <RightPanel 
-              prediction={prediction} 
-              isLoading={isLoading || isRefining} 
-              onRefine={handleRefinementSubmit}
-            />
-          </div>
-        </div>
+        <p>This component is no longer in use.</p>
       </div>
     </div>
   );
