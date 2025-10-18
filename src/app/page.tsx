@@ -18,12 +18,9 @@ export default function Home() {
   const { toast } = useToast();
 
   const handleAssessmentSubmit = useCallback(async (data: AssessmentData) => {
-    // If a simulation is already running, don't start a new one.
     if (isLoading) return;
     
     setIsLoading(true);
-    // Don't clear previous prediction immediately for a smoother UI
-    // setPrediction(null); 
 
     const result = await getHealthPrediction(data);
 
@@ -33,9 +30,20 @@ export default function Home() {
         title: 'Prediction Error',
         description: result.error,
       });
-      // Keep the old prediction if the new one fails
     } else {
       setPrediction(result);
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const history = JSON.parse(localStorage.getItem('healthHistory') || '{}');
+        history[today] = { assessment: data, prediction: result };
+        localStorage.setItem('healthHistory', JSON.stringify(history));
+         toast({
+          title: 'Simulation Saved',
+          description: `Today's health snapshot has been saved to your timeline.`,
+        });
+      } catch (e) {
+        console.error("Failed to save to localStorage", e);
+      }
     }
     setIsLoading(false);
   }, [isLoading, toast]);

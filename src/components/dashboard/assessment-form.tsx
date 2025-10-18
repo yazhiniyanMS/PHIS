@@ -19,7 +19,6 @@ import { BatteryFull, BatteryLow, BatteryMedium, Loader2, Leaf, Heart, Brain, Du
 import type { AssessmentData } from '@/lib/types';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Card, CardContent } from '../ui/card';
-import { useEffect } from 'react';
 
 export const assessmentSchema = z.object({
   mood: z.string({ required_error: 'Please select your mood.' }),
@@ -85,9 +84,10 @@ export function AssessmentForm({ onFormChange, initialData, isLoading }: Assessm
   const form = useForm<AssessmentData>({
     resolver: zodResolver(assessmentSchema),
     defaultValues: initialData,
-    onValuesChange: (values) => {
-        onFormChange(values);
-    }
+  });
+
+  form.watch((values) => {
+    onFormChange(values as AssessmentData);
   });
 
   return (
@@ -356,8 +356,6 @@ export function AssessmentForm({ onFormChange, initialData, isLoading }: Assessm
             </FormItem>
           )}
         />
-
-        {/* Removed the submit button as updates are now automatic */}
       </form>
     </Form>
   );
