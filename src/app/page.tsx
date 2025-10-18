@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { AssessmentData, PredictionOutput } from '@/lib/types';
 import { getHealthPrediction, getRefinedHealthPrediction } from '@/app/actions';
@@ -17,7 +17,7 @@ export default function Home() {
   const [hasStarted, setHasStarted] = useState(false);
   const { toast } = useToast();
 
-  const handleAssessmentSubmit = async (data: AssessmentData) => {
+  const handleAssessmentSubmit = useCallback(async (data: AssessmentData) => {
     // If a simulation is already running, don't start a new one.
     if (isLoading) return;
     
@@ -38,7 +38,7 @@ export default function Home() {
       setPrediction(result);
     }
     setIsLoading(false);
-  };
+  }, [isLoading, toast]);
   
   const handleRefinementSubmit = async (feedback: string) => {
     if (!prediction) return;
