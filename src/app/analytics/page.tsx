@@ -7,7 +7,7 @@ import { Calendar as CalendarIcon, FileText, Bot, Target, Zap, Activity, Loader2
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { EnergyChart } from '@/components/dashboard/energy-chart';
 import { RiskAssessment } from '@/components/dashboard/risk-assessment';
 import { StressMap } from '@/components/dashboard/stress-map';
@@ -161,6 +161,7 @@ export default function AnalyticsPage() {
     const [dailyReport, setDailyReport] = useState<DailyReport | null>(null);
     const [twinConfig, setTwinConfig] = useState<TwinConfig | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [reportedDays, setReportedDays] = useState<Date[]>([]);
 
     useEffect(() => {
         setIsLoading(true);
@@ -171,23 +172,25 @@ export default function AnalyticsPage() {
             } else {
                 setTwinConfig(null);
             }
-        } catch (error) {
-            console.error("Failed to parse twin config", error);
-            setTwinConfig(null);
-        }
 
-        if (date) {
-            try {
-                const history = JSON.parse(localStorage.getItem('healthHistory') || '{}');
+            const history = JSON.parse(localStorage.getItem('healthHistory') || '{}');
+            const datesWithReports = Object.keys(history).map(dateString => parseISO(dateString));
+            setReportedDays(datesWithReports);
+
+            if (date) {
                 const dateString = format(date, 'yyyy-MM-dd');
                 setDailyReport(history[dateString] || null);
-            } catch (error) {
-                console.error("Failed to parse health history", error);
-                setDailyReport(null);
             }
+        } catch (error) {
+            console.error("Failed to parse data from localStorage", error);
+            setTwinConfig(null);
+            setDailyReport(null);
+            setReportedDays([]);
         }
+
         setIsLoading(false);
     }, [date]);
+    
 
     return (
         <main className="min-h-screen pt-16">
@@ -214,6 +217,10 @@ export default function AnalyticsPage() {
                             selected={date}
                             onSelect={setDate}
                             initialFocus
+                            modifiers={{ reported: reportedDays }}
+                            modifiersClassNames={{
+                                reported: 'bg-primary/20 text-primary-foreground',
+                            }}
                         />
                         </PopoverContent>
                     </Popover>
