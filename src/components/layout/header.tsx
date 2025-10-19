@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -19,12 +20,12 @@ export function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <BrainCircuit className="w-8 h-8 text-primary" />
             <h1 className="text-xl font-headline font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
               PHIS
             </h1>
-          </div>
+          </Link>
           <nav className="hidden md:flex items-center p-1 rounded-md bg-muted text-muted-foreground">
             {navLinks.map((link) => (
               <Link
