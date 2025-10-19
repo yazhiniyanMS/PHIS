@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
@@ -8,6 +9,7 @@ import { getHealthPrediction, getRefinedHealthPrediction } from '@/app/actions';
 import { LeftPanel } from '@/components/dashboard/left-panel';
 import { CenterPanel } from '@/components/dashboard/center-panel';
 import { RightPanel } from '@/components/dashboard/right-panel';
+import { useRouter } from 'next/navigation';
 import { StartScreen } from '@/components/dashboard/start-screen';
 
 export default function Home() {
@@ -16,6 +18,22 @@ export default function Home() {
   const [isRefining, setIsRefining] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
+
+  // This useEffect will run only on the client, after the component mounts.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('hasStarted') === 'true') {
+        setHasStarted(true);
+      } else {
+        router.replace('/home');
+      }
+    } catch (e) {
+      console.error("Failed to access localStorage", e);
+      // Fallback for environments where localStorage is not available
+      router.replace('/home');
+    }
+  }, [router]);
 
   const handleAssessmentSubmit = useCallback(async (data: AssessmentData) => {
     if (isLoading) return;
@@ -69,22 +87,10 @@ export default function Home() {
     }
     setIsRefining(false);
   };
-  
-  // This useEffect will run only on the client, after the component mounts.
-  useEffect(() => {
-    // Check if a prediction has been made before to avoid showing the start screen again.
-    try {
-        const history = JSON.parse(localStorage.getItem('healthHistory') || '{}');
-        if (Object.keys(history).length > 0) {
-            setHasStarted(true);
-        }
-    } catch (e) {
-        console.error("Failed to parse health history", e);
-    }
-  }, []);
 
   if (!hasStarted) {
-    return <StartScreen onStart={() => setHasStarted(true)} />;
+    // Render nothing or a loading spinner while we check the localStorage and redirect.
+    return null;
   }
 
   return (

@@ -7,6 +7,7 @@ import { BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
+  { href: '/home', label: 'Home' },
   { href: '/', label: 'AI Twin' },
   { href: '/experiment', label: 'Twin Settings' },
   { href: '/diet-planner', label: 'Diet Planner' },
