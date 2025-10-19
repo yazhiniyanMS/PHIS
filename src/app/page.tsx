@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { AssessmentData, PredictionOutput } from '@/lib/types';
 import { getHealthPrediction, getRefinedHealthPrediction } from '@/app/actions';
@@ -69,6 +69,19 @@ export default function Home() {
     }
     setIsRefining(false);
   };
+  
+  // This useEffect will run only on the client, after the component mounts.
+  useEffect(() => {
+    // Check if a prediction has been made before to avoid showing the start screen again.
+    try {
+        const history = JSON.parse(localStorage.getItem('healthHistory') || '{}');
+        if (Object.keys(history).length > 0) {
+            setHasStarted(true);
+        }
+    } catch (e) {
+        console.error("Failed to parse health history", e);
+    }
+  }, []);
 
   if (!hasStarted) {
     return <StartScreen onStart={() => setHasStarted(true)} />;
