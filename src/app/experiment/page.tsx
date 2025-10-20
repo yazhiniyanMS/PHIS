@@ -74,6 +74,8 @@ function CoreIdentity({ config, setConfig }: { config: TwinConfig, setConfig: Re
             }
         }));
     };
+    
+    const predispositions = config.geneticPredispositions || {};
 
     return (
         <div className="space-y-6">
@@ -128,10 +130,10 @@ function CoreIdentity({ config, setConfig }: { config: TwinConfig, setConfig: Re
             <div>
                 <Label className="mb-2 block">Genetic Predispositions</Label>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
-                    <div className="flex items-center gap-2"><Checkbox id="risk-diabetes" checked={config.geneticPredispositions.diabetes} onCheckedChange={(c) => handleGeneticChange('diabetes', !!c)} /><Label htmlFor="risk-diabetes">Diabetes Risk</Label></div>
-                    <div className="flex items-center gap-2"><Checkbox id="risk-heart" checked={config.geneticPredispositions.heartIssues} onCheckedChange={(c) => handleGeneticChange('heartIssues', !!c)} /><Label htmlFor="risk-heart">Heart Issues</Label></div>
-                    <div className="flex items-center gap-2"><Checkbox id="risk-hypertension" checked={config.geneticPredispositions.hypertension} onCheckedChange={(c) => handleGeneticChange('hypertension', !!c)} /><Label htmlFor="risk-hypertension">Hypertension</Label></div>
-                    <div className="flex items-center gap-2"><Checkbox id="risk-autoimmune" checked={config.geneticPredispositions.autoimmune} onCheckedChange={(c) => handleGeneticChange('autoimmune', !!c)} /><Label htmlFor="risk-autoimmune">Autoimmune</Label></div>
+                    <div className="flex items-center gap-2"><Checkbox id="risk-diabetes" checked={predispositions.diabetes} onCheckedChange={(c) => handleGeneticChange('diabetes', !!c)} /><Label htmlFor="risk-diabetes">Diabetes Risk</Label></div>
+                    <div className="flex items-center gap-2"><Checkbox id="risk-heart" checked={predispositions.heartIssues} onCheckedChange={(c) => handleGeneticChange('heartIssues', !!c)} /><Label htmlFor="risk-heart">Heart Issues</Label></div>
+                    <div className="flex items-center gap-2"><Checkbox id="risk-hypertension" checked={predispositions.hypertension} onCheckedChange={(c) => handleGeneticChange('hypertension', !!c)} /><Label htmlFor="risk-hypertension">Hypertension</Label></div>
+                    <div className="flex items-center gap-2"><Checkbox id="risk-autoimmune" checked={predispositions.autoimmune} onCheckedChange={(c) => handleGeneticChange('autoimmune', !!c)} /><Label htmlFor="risk-autoimmune">Autoimmune</Label></div>
                 </div>
             </div>
         </div>
@@ -356,7 +358,9 @@ export default function ExperimentPage({}: {}) {
     try {
         const savedConfig = localStorage.getItem('twinConfig');
         if (savedConfig) {
-            setConfig(JSON.parse(savedConfig));
+            const parsedConfig = JSON.parse(savedConfig);
+            // Merge with initial config to ensure all fields are present
+            setConfig(prev => ({...initialTwinConfig, ...parsedConfig}));
         }
     } catch (error) {
         console.error("Failed to parse twin config from localStorage", error);
