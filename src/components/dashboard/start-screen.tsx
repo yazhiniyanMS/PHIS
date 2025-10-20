@@ -4,6 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { BrainCircuit, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 type StartScreenProps = {
   onStart: () => void;
@@ -21,11 +22,11 @@ const words = [
 
 export function StartScreen({ onStart }: StartScreenProps) {
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen text-center p-4 overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center h-full text-center p-4 overflow-hidden">
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(
-                'absolute text-5xl md:text-7xl font-headline font-bold -translate-x-1/2 -translate-y-1/2 pointer-events-none',
+                'absolute text-5xl md:text-7xl font-headline font-bold -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-20',
                 word.className
             )}>
                 {word.text}

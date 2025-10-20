@@ -8,6 +8,13 @@ export default {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    container: {
+      center: true,
+      padding: '2rem',
+      screens: {
+        '2xl': '1400px',
+      },
+    },
     extend: {
       fontFamily: {
         body: ['var(--font-body)', 'monospace'],
@@ -54,16 +61,6 @@ export default {
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
         },
-        sidebar: {
-          DEFAULT: 'hsl(var(--sidebar-background))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          primary: 'hsl(var(--sidebar-primary))',
-          'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-          accent: 'hsl(var(--sidebar-accent))',
-          'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-          border: 'hsl(var(--sidebar-border))',
-          ring: 'hsl(var(--sidebar-ring))',
-        },
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -96,28 +93,20 @@ export default {
           '50%': { transform: 'translateY(-10px)' },
         },
         'kinetic-1': {
-            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.4' },
-            '25%': { transform: 'translate(20px, 40px) rotate(-5deg)', opacity: '0.6' },
-            '50%': { transform: 'translate(-20px, -10px) rotate(5deg)', opacity: '0.4' },
-            '75%': { transform: 'translate(10px, -30px) rotate(0deg)', opacity: '0.6' },
+            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.2' },
+            '50%': { transform: 'translate(10px, -10px)', opacity: '0.3' },
         },
         'kinetic-2': {
-            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.6' },
-            '25%': { transform: 'translate(-30px, 20px) rotate(8deg)', opacity: '0.4' },
-            '50%': { transform: 'translate(10px, -20px) rotate(-3deg)', opacity: '0.6' },
-            '75%': { transform: 'translate(20px, 10px) rotate(2deg)', opacity: '0.4' },
+            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.3' },
+            '50%': { transform: 'translate(-15px, 5px)', opacity: '0.2' },
         },
         'kinetic-3': {
-            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.4' },
-            '25%': { transform: 'translate(40px, -20px) rotate(3deg)', opacity: '0.6' },
-            '50%': { transform: 'translate(-10px, 30px) rotate(-6deg)', opacity: '0.4' },
-            '75%': { transform: 'translate(-20px, -10px) rotate(4deg)', opacity: '0.6' },
+            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.2' },
+            '50%': { transform: 'translate(5px, 15px)', opacity: '0.3' },
         },
         'kinetic-4': {
-            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.6' },
-            '25%': { transform: 'translate(-20px, -30px) rotate(-4deg)', opacity: '0.4' },
-            '50%': { transform: 'translate(30px, 10px) rotate(7deg)', opacity: '0.6' },
-            '75%': { transform: 'translate(-10px, 20px) rotate(-2deg)', opacity: '0.4' },
+            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.3' },
+            '50%': { transform: 'translate(-10px, -10px)', opacity: '0.2' },
         },
         'shine': {
           '0%': { transform: 'translateX(-100%)' },

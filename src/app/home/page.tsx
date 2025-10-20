@@ -17,5 +17,11 @@ export default function HomePage() {
     router.push('/');
   }
 
-  return <StartScreen onStart={handleStart} />;
+  return (
+    <main className="min-h-screen pt-16">
+      <div className="container mx-auto py-12 h-[calc(100vh-12rem)]">
+        <StartScreen onStart={handleStart} />
+      </div>
+    </main>
+  );
 }
