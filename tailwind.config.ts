@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -93,20 +94,28 @@ export default {
           '50%': { transform: 'translateY(-10px)' },
         },
         'kinetic-1': {
-            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.2' },
-            '50%': { transform: 'translate(10px, -10px)', opacity: '0.3' },
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.4' },
+            '25%': { transform: 'translate(15vw, 20vh) rotate(-5deg)', opacity: '0.6' },
+            '50%': { transform: 'translate(-10vw, -5vh) rotate(5deg)', opacity: '0.4' },
+            '75%': { transform: 'translate(5vw, -15vh) rotate(0deg)', opacity: '0.6' },
         },
         'kinetic-2': {
-            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.3' },
-            '50%': { transform: 'translate(-15px, 5px)', opacity: '0.2' },
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.6' },
+            '25%': { transform: 'translate(-20vw, 10vh) rotate(8deg)', opacity: '0.4' },
+            '50%': { transform: 'translate(5vw, -10vh) rotate(-3deg)', opacity: '0.6' },
+            '75%': { transform: 'translate(10vw, 5vh) rotate(2deg)', opacity: '0.4' },
         },
         'kinetic-3': {
-            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.2' },
-            '50%': { transform: 'translate(5px, 15px)', opacity: '0.3' },
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.4' },
+            '25%': { transform: 'translate(20vw, -10vh) rotate(3deg)', opacity: '0.6' },
+            '50%': { transform: 'translate(-5vw, 15vh) rotate(-6deg)', opacity: '0.4' },
+            '75%': { transform: 'translate(-10vw, -5vh) rotate(4deg)', opacity: '0.6' },
         },
         'kinetic-4': {
-            '0%, 100%': { transform: 'translate(0, 0)', opacity: '0.3' },
-            '50%': { transform: 'translate(-10px, -10px)', opacity: '0.2' },
+            '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.6' },
+            '25%': { transform: 'translate(-15vw, -15vh) rotate(-4deg)', opacity: '0.4' },
+            '50%': { transform: 'translate(20vw, 5vh) rotate(7deg)', opacity: '0.6' },
+            '75%': { transform: 'translate(-5vw, 10vh) rotate(-2deg)', opacity: '0.4' },
         },
         'shine': {
           '0%': { transform: 'translateX(-100%)' },

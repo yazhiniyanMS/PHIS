@@ -22,7 +22,7 @@ const words = [
 
 export function StartScreen({ onStart }: StartScreenProps) {
   return (
-    <div className="relative flex flex-col items-center justify-center h-full text-center p-4 overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center h-full text-center p-4 overflow-hidden rounded-lg bg-card/50 backdrop-blur-sm">
       <div className="absolute inset-0 z-0">
         {words.map((word, index) => (
             <span key={index} className={cn(

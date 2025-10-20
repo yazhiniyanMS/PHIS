@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
@@ -25,6 +26,8 @@ export default function Home() {
       }
     } catch (e) {
       console.error("Failed to access localStorage", e);
+      // If localStorage is not available, we can't check, so maybe we stay.
+      // Or we could redirect to an error page or the home page as a fallback.
       router.replace('/home');
     }
   }, [router]);
