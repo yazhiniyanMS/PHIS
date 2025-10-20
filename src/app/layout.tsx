@@ -29,7 +29,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={cn('font-body antialiased', exo2.variable, firaCode.variable)}>
           <Header />
-          {children}
+          <main className="pt-16">
+            {children}
+          </main>
           <Toaster />
       </body>
     </html>
