@@ -1,4 +1,3 @@
-
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -9,9 +8,10 @@ import { cn } from '@/lib/utils';
 const navLinks = [
   { href: '/home', label: 'Home' },
   { href: '/', label: 'AI Twin' },
-  { href: '/experiment', label: 'Twin Settings' },
+  { href: '/scenario-planner', label: 'Scenario Planner' },
   { href: '/diet-planner', label: 'Diet Planner' },
   { href: '/analytics', label: 'Analytics' },
+  { href: '/experiment', label: 'Twin Settings' },
 ];
 
 export function Header() {

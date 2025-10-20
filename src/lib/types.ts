@@ -39,14 +39,14 @@ export const PredictHealthRisksAndAlertUserInputSchema = z.object({
 });
 export type PredictHealthRisksAndAlertUserInput = z.infer<typeof PredictHealthRisksAndAlertUserInputSchema>;
 
+const RiskIndicatorSchema = z.object({
+    riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular, Fatigue).'),
+    riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
+    recommendation: z.string().describe('Recommended intervention.'),
+});
+
 export const PredictHealthRisksAndAlertUserOutputSchema = z.object({
-  riskIndicators: z.array(
-    z.object({
-      riskType: z.string().describe('Type of risk (Diabetes, Hypertension, Burnout, Cardiovascular, Fatigue).'),
-      riskLevel: z.string().describe('Level of risk (Low, Moderate, High).'),
-      recommendation: z.string().describe('Recommended intervention.'),
-    })
-  ).describe('List of predicted risk indicators and recommendations.'),
+  riskIndicators: z.array(RiskIndicatorSchema).describe('List of predicted risk indicators and recommendations.'),
   overallRiskAssessment: z.string().describe('An overall summary of the user health risks.'),
   confidenceScore: z.number().describe('AI confidence score (0-1).'),
 });
@@ -124,3 +124,39 @@ export const RefineDietPlanInputSchema = z.object({
   feedback: z.string().describe('User feedback on the plan (e.g., "too much food", "disliked dinner", "thumbs_up", "thumbs_down").'),
 });
 export type RefineDietPlanInput = z.infer<typeof RefineDietPlanInputSchema>;
+
+export const PredictRecoveryNeedsInputSchema = z.object({
+    stressLevel: z.string().describe('The user\'s current stress level (e.g., Low, Moderate, High).'),
+    sleepQuality: z.string().describe('The user\'s reported sleep quality for the previous night (e.g., Good, Okay, Poor).'),
+    activityLevel: z.string().describe('The user\'s physical activity level for the day (e.g., Sedentary, Light, Moderate, Vigorous).'),
+    recentHealthRisks: z.array(RiskIndicatorSchema).describe('A list of recently identified health risks.'),
+});
+export type PredictRecoveryNeedsInput = z.infer<typeof PredictRecoveryNeedsInputSchema>;
+
+export const PredictRecoveryNeedsOutputSchema = z.object({
+    recoveryScore: z.number().min(0).max(100).describe('A score from 0-100 indicating the user\'s current recovery status. 100 is fully recovered.'),
+    recoveryNeedHours: z.number().min(0).describe('The estimated hours of rest or low-intensity activity needed in the next 48 hours.'),
+    insight: z.string().describe('A primary, actionable insight for the user regarding their recovery.'),
+});
+export type PredictRecoveryNeedsOutput = z.infer<typeof PredictRecoveryNeedsOutputSchema>;
+
+export const RunWhatIfSimulationInputSchema = z.object({
+  scenario: z.string().describe('A natural language description of the scenario to simulate (e.g., "get only 4 hours of sleep tonight").'),
+  timeframe: z.number().describe('The number of hours into the future to predict (e.g., 24, 48).'),
+  currentState: z.custom<PredictionOutput>().describe('The most recent prediction object for the user, to be used as a baseline.'),
+});
+export type RunWhatIfSimulationInput = z.infer<typeof RunWhatIfSimulationInputSchema>;
+
+export const RunWhatIfSimulationOutputSchema = z.object({
+  outcomeSummary: z.string().describe('A natural language summary of the most likely outcomes of the simulation.'),
+  predictedState: z.object({
+    energyPrediction: PredictFutureEnergyLevelsOutputSchema,
+    healthRiskPrediction: PredictHealthRisksAndAlertUserOutputSchema,
+    stressPatternPrediction: MapMentalStressPatternsOutputSchema,
+  }).describe('The full predicted state of the twin after the simulation timeframe.'),
+});
+export type RunWhatIfSimulationOutput = z.infer<typeof RunWhatIfSimulationOutputSchema>;
+
+export type FullPredictionOutput = PredictionOutput & {
+  recoveryNeeds: PredictRecoveryNeedsOutput;
+};

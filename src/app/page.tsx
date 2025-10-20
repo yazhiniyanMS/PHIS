@@ -1,36 +1,30 @@
-
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import type { AssessmentData, PredictionOutput } from '@/lib/types';
+import type { AssessmentData, FullPredictionOutput } from '@/lib/types';
 import { getHealthPrediction, getRefinedHealthPrediction } from '@/app/actions';
 
 import { LeftPanel } from '@/components/dashboard/left-panel';
 import { CenterPanel } from '@/components/dashboard/center-panel';
 import { RightPanel } from '@/components/dashboard/right-panel';
 import { useRouter } from 'next/navigation';
-import { StartScreen } from '@/components/dashboard/start-screen';
 
 export default function Home() {
-  const [prediction, setPrediction] = useState<PredictionOutput | null>(null);
+  const [prediction, setPrediction] = useState<FullPredictionOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefining, setIsRefining] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
-  // This useEffect will run only on the client, after the component mounts.
+  // Redirect to home if twin isn't configured.
   useEffect(() => {
     try {
-      if (localStorage.getItem('hasStarted') === 'true') {
-        setHasStarted(true);
-      } else {
+      if (!localStorage.getItem('twinConfig')) {
         router.replace('/home');
       }
     } catch (e) {
       console.error("Failed to access localStorage", e);
-      // Fallback for environments where localStorage is not available
       router.replace('/home');
     }
   }, [router]);
@@ -88,19 +82,14 @@ export default function Home() {
     setIsRefining(false);
   };
 
-  if (!hasStarted) {
-    // Render nothing or a loading spinner while we check the localStorage and redirect.
-    return null;
-  }
-
   return (
       <main className="min-h-screen pt-16">
         <div className="container mx-auto py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:h-[80vh]">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:h-[80vh]">
             <div className="lg:col-span-1 h-full">
               <LeftPanel onAssessmentSubmit={handleAssessmentSubmit} isLoading={isLoading} />
             </div>
-            <div className="lg:col-span-1 h-full">
+            <div className="lg:col-span-2 h-full">
                 <CenterPanel prediction={prediction} />
             </div>
             <div className="lg:col-span-1 h-full overflow-y-auto">

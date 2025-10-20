@@ -17,11 +17,7 @@ import {
 
 
 const RefineHealthPredictionInputSchema = z.object({
-  originalPrediction: z.object({
-      energyPrediction: PredictFutureEnergyLevelsOutputSchema,
-      healthRiskPrediction: PredictHealthRisksAndAlertUserOutputSchema,
-      stressPatternPrediction: MapMentalStressPatternsOutputSchema,
-  }).describe('The original prediction that was generated.'),
+  originalPrediction: z.custom<PredictionOutput>().describe('The original prediction that was generated.'),
   feedback: z.string().describe('User feedback on the prediction (e.g., "The energy forecast was too high", "The stress factors were accurate").'),
 });
 export type RefineHealthPredictionInput = z.infer<typeof RefineHealthPredictionInputSchema>;

@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar as CalendarIcon, FileText, Bot, Target, Zap, Activity, Loader2 } from 'lucide-react';
+import { Calendar as CalendarIcon, FileText, Bot, Target, Zap, Activity, Loader2, Download } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,8 @@ import { RiskAssessment } from '@/components/dashboard/risk-assessment';
 import { StressMap } from '@/components/dashboard/stress-map';
 import { AssessmentData, PredictionOutput } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import jsPDF from 'jspdf';
+import { useToast } from '@/hooks/use-toast';
 
 
 type DailyReport = {
@@ -40,15 +41,85 @@ const EmptyState = ({ for: stateFor }: { for: 'report' | 'config' }) => (
     </Card>
 );
 
-const DailyReportDisplay = ({ report }: { report: DailyReport }) => {
+const DailyReportDisplay = ({ report, date }: { report: DailyReport, date: Date }) => {
     const { assessment, prediction } = report;
+    const { toast } = useToast();
+
+    const handleExport = () => {
+        const doc = new jsPDF();
+        const twinConfig = JSON.parse(localStorage.getItem('twinConfig') || '{}');
+
+        doc.setFontSize(22);
+        doc.setFont(undefined, 'bold');
+        doc.text(`Health Report for ${twinConfig.twinName || 'Digital Twin'}`, 105, 20, { align: 'center' });
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'normal');
+        doc.text(format(date, "PPP"), 105, 27, { align: 'center' });
+
+        doc.setFontSize(16);
+        doc.setFont(undefined, 'bold');
+        doc.text("Daily Summary", 14, 40);
+        
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'normal');
+        let y = 50;
+        doc.text(`Mood: ${assessment.mood}`, 14, y);
+        doc.text(`Energy: ${assessment.energy}`, 70, y);
+        doc.text(`Sleep: ${assessment.sleep}`, 140, y);
+        y += 7;
+        doc.text(`Focus: ${assessment.focus}%`, 14, y);
+        doc.text(`Activity: ${assessment.activity}`, 70, y);
+        
+        y += 15;
+        doc.setFontSize(16);
+        doc.setFont(undefined, 'bold');
+        doc.text("AI Risk Assessment", 14, y);
+        y += 8;
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'italic');
+        const overallText = doc.splitTextToSize(`"${prediction.healthRiskPrediction.overallRiskAssessment}"`, 180);
+        doc.text(overallText, 14, y);
+        y += overallText.length * 4 + 4;
+        
+        doc.setFont(undefined, 'bold');
+        prediction.healthRiskPrediction.riskIndicators.forEach(risk => {
+            doc.text(`${risk.riskType} (${risk.riskLevel}):`, 14, y);
+            y+= 5;
+            doc.setFont(undefined, 'normal');
+            const recommendationText = doc.splitTextToSize(risk.recommendation, 170);
+            doc.text(recommendationText, 20, y);
+            y += recommendationText.length * 4 + 4;
+        });
+
+        y += 5;
+        doc.setFontSize(16);
+        doc.setFont(undefined, 'bold');
+        doc.text("AI Stress Map", 14, y);
+        y += 8;
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'normal');
+        doc.text(`Overall Stress: ${prediction.stressPatternPrediction.stressLevel}`, 14, y);
+        y+=7;
+        doc.text(`Factors: ${prediction.stressPatternPrediction.stressFactors.join(', ')}`, 14, y);
+
+        doc.save(`Health_Report_${format(date, "yyyy-MM-dd")}.pdf`);
+        toast({
+            title: 'Report Exported',
+            description: 'Your health summary has been saved as a PDF.',
+        });
+    }
     
     return (
         <div className="space-y-6">
             <Card className="bg-card/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Daily Summary</CardTitle>
-                    <CardDescription>Your inputs and the AI's predictions for this day.</CardDescription>
+                    <div className='flex justify-between items-center'>
+                        <div>
+                            <CardTitle className="font-headline">Daily Summary</CardTitle>
+                            <CardDescription>Your inputs and the AI's predictions for this day.</CardDescription>
+                        </div>
+                        <Button onClick={handleExport} variant="outline" size="sm"><Download className="mr-2 h-4 w-4"/>Export PDF</Button>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -240,7 +311,7 @@ export default function AnalyticsPage() {
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    {dailyReport ? <DailyReportDisplay report={dailyReport} /> : <EmptyState for="report" />}
+                                    {dailyReport && date ? <DailyReportDisplay report={dailyReport} date={date} /> : <EmptyState for="report" />}
                                 </CardContent>
                             </Card>
                        </div>

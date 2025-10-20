@@ -1,10 +1,13 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import type { PredictionOutput } from '@/lib/types';
+import type { FullPredictionOutput } from '@/lib/types';
 import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { HeartPulse, TrendingUp } from 'lucide-react';
+import { Progress } from '../ui/progress';
 
-const HumanBody = ({ prediction }: { prediction: PredictionOutput | null }) => {
+const HumanBody = ({ prediction }: { prediction: FullPredictionOutput | null }) => {
   const getGlowColorAndRisk = () => {
     if (!prediction || !prediction.healthRiskPrediction.riskIndicators) {
       return { color: 'hsl(var(--primary))', level: 'Low' };
@@ -76,13 +79,51 @@ const HumanBody = ({ prediction }: { prediction: PredictionOutput | null }) => {
   );
 };
 
-export function CenterPanel({ prediction }: { prediction: PredictionOutput | null }) {
+const RecoveryStatus = ({ prediction }: { prediction: FullPredictionOutput | null }) => {
+    if (!prediction) return null;
+
+    const { recoveryScore, recoveryNeedHours, insight } = prediction.recoveryNeeds;
+
+    return (
+        <Card className="absolute top-4 left-4 right-4 bg-background/50 backdrop-blur-md">
+            <CardHeader className="pb-2">
+                <div className="flex items-center gap-2">
+                    <HeartPulse className="w-5 h-5 text-accent"/>
+                    <CardTitle className="text-base font-semibold">Recovery Status</CardTitle>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                        <div className="flex justify-between text-xs mb-1">
+                            <span className="font-medium">Recovery Score</span>
+                            <span className="font-bold text-accent">{recoveryScore.toFixed(0)}%</span>
+                        </div>
+                        <Progress value={recoveryScore} className="h-2" />
+                    </div>
+                    <div className="text-center">
+                        <p className="text-2xl font-bold">{recoveryNeedHours}</p>
+                        <p className="text-xs text-muted-foreground -mt-1">Hours Need</p>
+                    </div>
+                </div>
+                 <p className="text-xs text-muted-foreground mt-3 italic">"{insight}"</p>
+            </CardContent>
+        </Card>
+    );
+};
+
+
+export function CenterPanel({ prediction }: { prediction: FullPredictionOutput | null }) {
   return (
     <div className="relative h-full min-h-[400px] lg:min-h-full flex items-center justify-center overflow-hidden rounded-lg border bg-card/50 backdrop-blur-sm p-4">
       <div className="absolute inset-0 z-0 bg-grid-pattern"></div>
+      
+      <RecoveryStatus prediction={prediction} />
+
       <div className="z-10">
         <HumanBody prediction={prediction} />
       </div>
+
       <div className="absolute bottom-4 left-4 right-4 text-center">
         <h2 className="text-lg font-headline font-bold text-foreground">Digital Twin State</h2>
         <p className="text-xs text-muted-foreground">Live visualization based on simulation inputs.</p>

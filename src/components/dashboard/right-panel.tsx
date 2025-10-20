@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Lightbulb, ShieldAlert, BarChart3, BrainCircuit, MessageSquare, Loader2 } from 'lucide-react';
-import type { PredictionOutput } from '@/lib/types';
+import type { FullPredictionOutput } from '@/lib/types';
 import { EnergyChart } from './energy-chart';
 import { StressMap } from './stress-map';
 import { RiskAssessment } from './risk-assessment';
@@ -13,7 +13,7 @@ import { Textarea } from '../ui/textarea';
 import { Separator } from '../ui/separator';
 
 type RightPanelProps = {
-  prediction: PredictionOutput | null;
+  prediction: FullPredictionOutput | null;
   isLoading: boolean;
   onRefine: (feedback: string) => void;
 };
