@@ -54,7 +54,7 @@ To build a **virtual human model** that acts as your second biological system â€
 
 | Component | Technology |
 |------------|-------------|
-| **Frontend** | Kotlin (Android Studio, Jetpack Compose) |
+| **Frontend** | Typescript(Jetpack Compose) |
 | **Backend** | Firebase (Firestore, Auth, Storage, Cloud Functions) |
 | **AI/ML Engine** | TensorFlow Lite + Firebase ML Kit |
 | **APIs** | Google Fit, Fitbit, OpenWeather, NutritionX |
